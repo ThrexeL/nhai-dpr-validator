@@ -2,7 +2,7 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-08T20:54:23+05:30  
+**Generated:** 2026-12-08T21:01:05+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
 **Result:** 13 observations — 6 critical, 6 major, 1 minor, 0 advisory
 
@@ -11,11 +11,11 @@
 
 | Rule | Check | Items checked | Findings |
 |---|---|---:|---:|
-| EST-001 | Workbook integrity — unresolved formula errors | 386 | 1 |
+| EST-001 | Workbook integrity — cells that display an Excel error | 386 | 1 |
 | EST-002 | Cost recap — sub-estimate traceability | 17 | 0 |
 | EST-003 | Recap provision does not reconcile to the sheet that should support it | 1 | 1 |
 | EST-004 | Recap lines with no supporting build-up, and orphaned sub-estimates | 19 | 3 |
-| CHN-001 | Hidden working schedule contradicts the issued TCS schedule | 4 | 1 |
+| CHN-001 | A superseded working schedule ships alongside the issued TCS schedule | 4 | 1 |
 | CHN-002 | TCS schedule — segment continuity and stated lengths | 53 | 0 |
 | CHN-003 | Structure chainage — a 'Design' column on an undefined datum | 87 | 1 |
 | STR-001 | Structure counts — registers contradict the DPR's own structure table | 2 | 2 |

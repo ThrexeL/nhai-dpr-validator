@@ -85,17 +85,17 @@ Version 0.4.0 implements **12 rules** across five families (`EST`, `CHN`, `STR`,
 | Rule ID | Rule Name | Severity (when fired) | Primary Inputs | NH-753B Checked | NH-753B Findings |
 |---|---|---|---|---:|---:|
 | `EST-001` | Workbook integrity — cells that display an Excel error | Critical | All 74 sheets (`data_only=False`) | 386 | 1 |
-| `EST-002` | Cost recap — every line traces to a figure in the workbook | Critical | `RECAP (HAM)` vs all non-recap sheets | 17 | 0 (Pass) |
+| `EST-002` | Cost recap — sub-estimate traceability | Critical | `RECAP (HAM)` vs all non-recap sheets | 17 | 0 (Pass) |
 | `EST-003` | Recap provision does not reconcile to the sheet that should support it | Major | `RECAP (HAM)` utility row vs `UTILITY` sheet | 1 | 1 |
-| `EST-004` | Recap lines with no build-up, and sub-estimates the recap never reads | Critical / Major | `RECAP (HAM)` literals and bridge lines vs `Bridge` / sub-estimate sheets | 19 | 3 |
-| `CHN-001` | Hidden working schedule alongside the issued TCS schedule | Minor | Issued TCS PDF vs workbook `TCS Schedule` | 4 | 1 |
+| `EST-004` | Recap lines with no supporting build-up, and orphaned sub-estimates | Critical / Major | `RECAP (HAM)` literals and bridge lines vs `Bridge` / sub-estimate sheets | 19 | 3 |
+| `CHN-001` | A superseded working schedule ships alongside the issued TCS schedule | Minor | Issued TCS PDF vs workbook `TCS Schedule` | 4 | 1 |
 | `CHN-002` | TCS schedule — segment continuity and stated lengths | None | `TCS Schedule` rows (from, to, length) | 53 | 0 (Pass) |
 | `CHN-003` | Structure chainage — a 'Design' column on an undefined datum | Major | `Summary Str.` `Design Chainage` column vs declared extent | 87 | 1 |
-| `STR-001` | Structure counts against the DPR's own structure table | Critical | `Summary Str.`, `Bridge`, sub-estimate sheets, DPR Table 6-8 | 2 | 2 |
+| `STR-001` | Structure counts — registers contradict the DPR's own structure table | Critical | `Summary Str.`, `Bridge`, sub-estimate sheets, DPR Table 6-8 | 2 | 2 |
 | `STR-002` | Structure sub-estimate — deck area with no priced amount | Major | `Major Bridge` sheet (Slab Area, Amount, status cells) | 5 | 1 |
 | `NUM-001` | Sub-estimate numbering does not identify a package | Critical | Top 14 rows of all 74 sheets matching `Sub Estimate No.` | 16 | 1 |
-| `STD-001` | Schedule D — the defined Manual is the two-laning manual | Major | `Schedule D` pages 1–4 | 2 | 1 |
-| `STD-002` | TCS schedule text describes a lane configuration outside the project scope | Major | `TCS Schedule` descriptions vs DPR Table 2-2 | 53 | 1 |
+| `STD-001` | Schedule D — the defined 'Manual' is the two-laning manual | Major | `Schedule D` pages 1–4 | 2 | 1 |
+| `STD-002` | TCS schedule text describes a lane configuration the project does not build | Major | `TCS Schedule` descriptions vs DPR Table 2-2 | 53 | 1 |
 
 ### Rule-by-Rule Specification
 

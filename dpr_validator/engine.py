@@ -575,7 +575,7 @@ def rule(rule_id: str, name: str):
     return deco
 
 
-@rule("EST-001", "Workbook integrity — unresolved formula errors")
+@rule("EST-001", "Workbook integrity — cells that display an Excel error")
 def r_est001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     bad = wb.error_cells()
     if not bad:
@@ -875,7 +875,7 @@ def r_est004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("EST-004", RULES["EST-004"][0], max(checked, 1), len(obs))
 
 
-@rule("CHN-001", "Hidden working schedule contradicts the issued TCS schedule")
+@rule("CHN-001", "A superseded working schedule ships alongside the issued TCS schedule")
 def r_chn001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     """The issued TCS Schedule PDF covers the whole declared extent in clean rows.
     The *workbook* also carries a hidden 'TCS Schedule' sheet covering a shorter,

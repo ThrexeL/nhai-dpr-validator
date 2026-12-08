@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T20:54:23+05:30",
+  "generated_at": "2026-12-08T21:01:05+05:30",
   "engine": {
     "name": "dpr-validator",
     "version": "0.4.0",
@@ -45,7 +45,7 @@
   "rules": [
     {
       "rule_id": "EST-001",
-      "name": "Workbook integrity — unresolved formula errors",
+      "name": "Workbook integrity — cells that display an Excel error",
       "checked": 386,
       "fires": 1,
       "note": ""
@@ -73,7 +73,7 @@
     },
     {
       "rule_id": "CHN-001",
-      "name": "Hidden working schedule contradicts the issued TCS schedule",
+      "name": "A superseded working schedule ships alongside the issued TCS schedule",
       "checked": 4,
       "fires": 1,
       "note": ""
