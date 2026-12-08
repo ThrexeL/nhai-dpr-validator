@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 rivet_derive*.py
 out/single/
+
+# Scratch extractions from the cross-document analyst run; not part of the submission.
+work/
