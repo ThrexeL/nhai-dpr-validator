@@ -28,12 +28,17 @@ action, and a `machine-generated · requires officer review` status.
 ```bash
 pip install openpyxl pymupdf
 
+export DPR_DATA=/path/to/extracted     # folder holding PATSC Documents/, Reports/, ...
 python dpr_validator/engine.py            # writes out/report.md and out/observations.json
 python dpr_validator/engine.py --json     # JSON to stdout
 python dpr_validator/engine.py --only EST-003   # one rule, does not touch out/report.md
 ```
 
-Input paths are configured in the `INPUTS` block at the top of `engine.py`.
+The data path is taken from the `DPR_DATA` environment variable, or from the `DATA` default at the
+top of `engine.py` if that is unset. The 680 MB sample pack is not shipped here, so a run without it
+exits cleanly and tells you which files it looked for rather than raising a traceback. `out/report.md`
+and `out/observations.json` in this repository are the committed output of the real run, so the
+findings can be read without re-running anything.
 
 ## Result on the NH-753B sample package
 
@@ -75,7 +80,9 @@ other rather than comparing one number against a threshold:
 ## Scope and limits
 
 - Tuned and tested on one package (NH-753B). Consultant-specific column layouts are not yet normalised.
-- Rules check **arithmetic, provenance and contractual consistency** — not engineering design adequacy.
+- Rules check **arithmetic, provenance and contractual consistency**. The `PAV` family compares the
+  design against minimums the contract itself states (Schedule B) — it does not judge whether a design
+  is adequate beyond what the documents already require.
 - Findings are candidates for officer review, not verdicts. Two early draft findings were withdrawn
   after source verification; that record is kept in `FINDINGS-STATE.md`.
 

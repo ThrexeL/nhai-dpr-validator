@@ -57,6 +57,41 @@ SCHEDULE_B = os.path.join(DATA, "Technical Schedules (PDF Files)", "Schedule B (
 TCS_PDF = os.path.join(DATA, "Typical Cross Sections", "TCS Schedule NH-753B (02-09-2026).pdf")
 PAVEMENT_REPORT = os.path.join(DATA, "Reports", "NH 753B - Pavement Design Report.pdf")
 
+REQUIRED_INPUTS = {
+    "cost-estimate workbook": ESTIMATE,
+    "draft DPR main report": DPR_REPORT,
+    "Schedule D": SCHEDULE_D,
+    "Schedule B": SCHEDULE_B,
+    "TCS schedule": TCS_PDF,
+    "pavement design report": PAVEMENT_REPORT,
+}
+
+
+def preflight():
+    """Fail with a usable message, not a traceback, when the data pack is absent.
+
+    The 680 MB NH-753B sample pack is deliberately not shipped with this repo, so a
+    first run without it is the expected case and must explain itself.
+    """
+    missing = {k: v for k, v in REQUIRED_INPUTS.items() if not os.path.exists(v)}
+    if not missing:
+        return
+    print("DPR data pack not found.\n")
+    print(f"Looked under DPR_DATA = {DATA!r}\n")
+    for name, path in missing.items():
+        print(f"  missing {name}: {path}")
+    print("\nThe NHAI sample dataset is not distributed with this repository.")
+    print("Extract the five NHAI sample zips, then point the engine at the folder")
+    print("that contains 'PATSC Documents', 'Reports', 'Technical Schedules (PDF Files)'")
+    print("and 'Typical Cross Sections':\n")
+    print("  Windows:  set DPR_DATA=D:\\path\\to\\extracted")
+    print("  bash:     export DPR_DATA=/path/to/extracted")
+    print("\nFor a run that needs no data at all, the published outputs are in out/:")
+    print("  out/report.md        19 observations with full citations")
+    print("  out/observations.json the same findings, machine-readable")
+    sys.exit(2)
+
+
 CRITICAL, MAJOR, MINOR, ADVISORY = "Critical", "Major", "Minor", "Advisory"
 SEVERITY_ORDER = {CRITICAL: 0, MAJOR: 1, MINOR: 2, ADVISORY: 3}
 
@@ -1949,6 +1984,7 @@ if __name__ == "__main__":
     ap.add_argument("--json", action="store_true", help="print JSON to stdout")
     ap.add_argument("--only", help="run a single rule id")
     args = ap.parse_args()
+    preflight()
     res = run(only=args.only)
     if args.json:
         print(json.dumps(res, indent=2, ensure_ascii=False))
