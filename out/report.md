@@ -2,9 +2,9 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-08T20:18:23+05:30  
+**Generated:** 2026-12-08T20:54:23+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
-**Result:** 12 observations — 9 critical, 2 major, 1 minor, 0 advisory
+**Result:** 13 observations — 6 critical, 6 major, 1 minor, 0 advisory
 
 
 ## Rule coverage
@@ -13,31 +13,16 @@
 |---|---|---:|---:|
 | EST-001 | Workbook integrity — unresolved formula errors | 386 | 1 |
 | EST-002 | Cost recap — sub-estimate traceability | 17 | 0 |
-| EST-003 | Recap — hardcoded provision contradicts its own detail sheet | 1 | 1 |
-| EST-004 | Recap lines that do not trace to a sub-estimate | 19 | 3 |
+| EST-003 | Recap provision does not reconcile to the sheet that should support it | 1 | 1 |
+| EST-004 | Recap lines with no supporting build-up, and orphaned sub-estimates | 19 | 3 |
 | CHN-001 | Hidden working schedule contradicts the issued TCS schedule | 4 | 1 |
 | CHN-002 | TCS schedule — segment continuity and stated lengths | 53 | 0 |
-| CHN-003 | Structure chainage — a column labelled 'Design' holds a foreign datum | 87 | 1 |
-| STR-001 | Structure counts — registers disagree on how many structures exist | 2 | 2 |
-| STR-002 | Structure sub-estimate — a bridge is priced at zero | 5 | 1 |
+| CHN-003 | Structure chainage — a 'Design' column on an undefined datum | 87 | 1 |
+| STR-001 | Structure counts — registers contradict the DPR's own structure table | 2 | 2 |
+| STR-002 | Structure sub-estimate — deck area with no priced amount | 5 | 1 |
 | NUM-001 | Sub-estimate numbering does not identify a package | 16 | 1 |
 | STD-001 | Schedule D — the defined 'Manual' is the two-laning manual | 2 | 1 |
-
-
-## [Critical] CHN-003 — Structure register column 'Design Chainage (R5)' holds values outside the design extent — 87 of 87
-
-In sheet 'Summary Str.' the column headed 'Design Chainage (R5)' carries 87 numeric values ranging 320 to 37,917. The project's declared design extent is 116+670–172+900 (116,670–172,900 m). 87 of 87 values fall outside that range — not one is a design chainage. The column is therefore either mislabelled or populated on the existing-road datum. A further 17 cells hold text such as '100 A', '400 A', '160 D'.
-
-**Why it matters.** Every structure in the DPR is joined to design drawings, quantities and BOQ lines by its design chainage. If the register's 'design chainage' is not the design chainage, no structure in the summary can be matched to its design drawing without manual re-keying — which is exactly the labour this validation is meant to remove.
-
-**Evidence**
-
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Summary Str.' column 7 (header row) → header reads 'Design Chainage (R5)'
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · same column, rows 7–128 → range 320 to 37,917; 87/87 outside the design extent _[reference: design extent 116,670–172,900 m]_
-
-**Recommended action.** Relabel the column to the datum it actually uses, and add a true design chainage column populated from the design drawings.
-
-*Confidence: high · Status: machine-generated · requires officer review*
+| STD-002 | TCS schedule text describes a lane configuration the project does not build | 53 | 1 |
 
 
 ## [Critical] EST-001 — 912 cells display #REF! across 33 sheets; 386 formulas contain a broken reference
@@ -61,50 +46,36 @@ In sheet 'Summary Str.' the column headed 'Design Chainage (R5)' carries 87 nume
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Critical] EST-003 — Utility-shifting provision in the recap is 4.2× the figure in its own detail sheet
+## [Critical] EST-004 — Recap line 9A traces to a consolidated register, not the 'Major Bridge' sub-estimate, which prices different structures
 
-The recap's Utility Shifting line is a hardcoded formula '=500000000/1.18' — a fixed ₹500,000,000 before tax, i.e. ₹42.37 crore excluding GST. The UTILITY worksheet that actually itemises the shifting cost concludes at ₹100,000,000 ('Say : ₹100,000,000'), i.e. ₹10.00 crore. The two differ by ₹32.37 crore. The provision is typed into the summary rather than linked to the worksheet that computes it.
+The recap's line 9A (Sub Estimate No. 9A : Major Bridges) states ₹542,201,717.00 via =Bridge!K39, and that figure does trace correctly to Bridge!K39. But the worksheet named 'Major Bridge' — the sub-estimate for the same item — totals ₹184,947,991.00 instead, a difference of ₹35.73 crore. The two do not price the same structures: the register behind the recap prices 5 major bridges. The same sheet's chainages run 15,428–77,200 m, and none of them fall inside the declared design extent 116,670–172,900 m. So the project cost is supported, but the document that claims to be the sub-estimate for this item supports no recap line at all.
 
-**Why it matters.** A hardcoded figure in the summary overrides the itemised estimate. On the recap's own basis the project cost carries ₹32.37 crore that no detail sheet supports, and no reviewer can see which one is intended.
-
-**Evidence**
-
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'RECAP (HAM)' cell C28 → formula =500000000/1.18 = ₹423,728,813.56 _[reference: UTILITY sheet 'Say :' = ₹100,000,000]_
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'UTILITY' row 77 → 'Say : ₹100,000,000'
-
-**Recommended action.** Link the recap line to the UTILITY worksheet total, or delete whichever figure is wrong; state the basis for any lump-sum provision explicitly.
-
-*Confidence: high · Status: machine-generated · requires officer review*
-
-
-## [Critical] EST-004 — Recap line 9A carries ₹54.22 crore while the 'Major Bridge' sub-estimate totals ₹18.49 crore
-
-The recap's line 9A (Sub Estimate No. 9A : Major Bridges) states ₹542,201,717.00. The 'Major Bridge' worksheet — the sub-estimate for that same item — totals ₹184,947,991.00, a difference of ₹357,253,726.00 (₹35.73 crore). The recap reaches its figure through =Bridge!K39, which reads a different, consolidated sheet. Two documents therefore price the same bridges differently, and neither is marked as superseded.
-
-**Why it matters.** ₹35.73 crore of bridge cost is stated two ways in one submission. If the higher figure is the intended cost, the sub-estimate underpricing it by this margin is an arithmetic hole; if the lower one is intended, the recap overstates the project cost by the same amount. Either way a bidder can price to the lower sheet and claim the difference as a variation.
+**Why it matters.** ₹35.73 crore of major bridges is priced in one sheet and a different set of structures is priced under the same name in another. A reviewer checking the recap against the sub-estimate finds a gap; a bidder can price to whichever sheet is cheaper and point at the other as the estimate of record. The orphaned sheet also means the structures it prices are unpriced in the project cost.
 
 **Evidence**
 
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'RECAP (HAM)' cell C11 → ₹542,201,717.00 via =Bridge!K39
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' total row → ₹184,947,991.00
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' total row → ₹184,947,991.00 _[reference: no formula in the workbook sums to this figure from the recap]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Bridge' cell K39 → ₹542,201,717.00 — where the recap figure actually lives
 
-**Recommended action.** Reconcile the two: state which sheet is the priced sub-estimate, and link the recap to that one. Mark the other superseded in-cell.
+**Recommended action.** State which sheet is the priced register for these structures, delete or mark the other superseded, and make the recap, the sub-estimate and the BOQ all read from that one register.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Critical] EST-004 — Recap line 9B carries ₹51.27 crore while the 'Minor Bridge' sub-estimate totals ₹16.00 crore
+## [Critical] EST-004 — Recap line 9B traces to a consolidated register, not the 'Minor Bridge' sub-estimate, which prices different structures
 
-The recap's line 9B (Sub Estimate No. 9B : Minor Bridges) states ₹512,699,582.10. The 'Minor Bridge' worksheet — the sub-estimate for that same item — totals ₹160,044,228.00, a difference of ₹352,655,354.10 (₹35.27 crore). The recap reaches its figure through =Bridge!K31, which reads a different, consolidated sheet. Two documents therefore price the same bridges differently, and neither is marked as superseded.
+The recap's line 9B (Sub Estimate No. 9B : Minor Bridges) states ₹512,699,582.10 via =Bridge!K31, and that figure does trace correctly to Bridge!K31. But the worksheet named 'Minor Bridge' — the sub-estimate for the same item — totals ₹160,044,228.00 instead, a difference of ₹35.27 crore. The two do not price the same structures: the register behind the recap prices 15 minor bridges. The same sheet's chainages run 24,580–72,960 m, and none of them fall inside the declared design extent 116,670–172,900 m. So the project cost is supported, but the document that claims to be the sub-estimate for this item supports no recap line at all.
 
-**Why it matters.** ₹35.27 crore of bridge cost is stated two ways in one submission. If the higher figure is the intended cost, the sub-estimate underpricing it by this margin is an arithmetic hole; if the lower one is intended, the recap overstates the project cost by the same amount. Either way a bidder can price to the lower sheet and claim the difference as a variation.
+**Why it matters.** ₹35.27 crore of minor bridges is priced in one sheet and a different set of structures is priced under the same name in another. A reviewer checking the recap against the sub-estimate finds a gap; a bidder can price to whichever sheet is cheaper and point at the other as the estimate of record. The orphaned sheet also means the structures it prices are unpriced in the project cost.
 
 **Evidence**
 
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'RECAP (HAM)' cell C12 → ₹512,699,582.10 via =Bridge!K31
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Minor Bridge' total row → ₹160,044,228.00
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Minor Bridge' total row → ₹160,044,228.00 _[reference: no formula in the workbook sums to this figure from the recap]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Bridge' cell K31 → ₹512,699,582.10 — where the recap figure actually lives
 
-**Recommended action.** Reconcile the two: state which sheet is the priced sub-estimate, and link the recap to that one. Mark the other superseded in-cell.
+**Recommended action.** State which sheet is the priced register for these structures, delete or mark the other superseded, and make the recap, the sub-estimate and the BOQ all read from that one register.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
@@ -129,52 +100,71 @@ Across the 48 sheets that declare a sub-estimate, 9 numbers are used for more th
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Critical] STR-001 — Minor bridge count is stated as 3 different values
+## [Critical] STR-001 — Minor bridge count contradicts the DPR's own structure table
 
-The number of minor bridges is given as [11, 15, 26] across the submitted documents: Summary Str. declared count (row 135) = 11; 'Bridge' sheet = 26; Sub-estimate sheet 'Minor Bridge' = 15. No document states which register is authoritative, and the difference is not a definitional rounding — it is more than double.
+The number of minor bridges is given as [11, 15, 26] across the submitted documents: Summary Str. declared count (row 135) = 11; 'Bridge' sheet = 26; Sub-estimate sheet 'Minor Bridge' = 15. The DPR's own structure table (Table 6-8, page 32) states 30 minor bridges in total — 4 retained, 19 reconstructed, 7 new — of which 26 require construction work. 'Bridge' sheet matches the 26 that need building, which is consistent if the 4 retained structures carry no construction cost. The remaining 2 registers — Summary Str. declared count (row 135) (11) and Sub-estimate sheet 'Minor Bridge' (15) — agree with neither figure, so they contradict the DPR. No document states which register governs the priced scope.
 
-**Why it matters.** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. A bidder pricing to one register and a reviewer checking against another cannot be reconciled.
+**Why it matters.** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. Where the registers disagree and none is marked authoritative, the priced scope depends on which sheet is opened.
 
 **Evidence**
 
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · Summary Str. declared count (row 135) → 11 minor bridges
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · 'Bridge' sheet → 26 minor bridges
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · Sub-estimate sheet 'Minor Bridge' → 15 minor bridges
+- `NH 753B Draft DPR (Main Report)-R1.pdf` · page 32, Table 6-8 → 30 minor bridges total (4 retained, 19 reconstructed, 7 new)
 
-**Recommended action.** Publish one structure schedule and derive the summary, the sub-estimates and the BOQ from it.
+**Recommended action.** Publish one structure schedule keyed by structure ID and disposition, and derive the summary, the sub-estimates and the BOQ from it.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Critical] STR-001 — Major bridge count is stated as 2 different values
+## [Critical] STR-001 — Major bridge count contradicts the DPR's own structure table
 
-The number of major bridges is given as [2, 5] across the submitted documents: Summary Str. declared count (row 136) = 2; 'Bridge' sheet = 5; Sub-estimate sheet 'Major Bridge' = 5. No document states which register is authoritative, and the difference is not a definitional rounding — it is more than double.
+The number of major bridges is given as [2, 5] across the submitted documents: Summary Str. declared count (row 136) = 2; 'Bridge' sheet = 5; Sub-estimate sheet 'Major Bridge' = 5. The DPR's own structure table (Table 6-8, page 32) states 6 major bridges in total — 1 retained, 0 reconstructed, 5 new — of which 5 require construction work. 'Bridge' sheet, Sub-estimate sheet 'Major Bridge' matches the 5 that need building, which is consistent if the 1 retained structure carries no construction cost. The remaining 1 register — Summary Str. declared count (row 136) (2) — agrees with neither figure, so it contradicts the DPR. No document states which register governs the priced scope.
 
-**Why it matters.** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. A bidder pricing to one register and a reviewer checking against another cannot be reconciled.
+**Why it matters.** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. Where the registers disagree and none is marked authoritative, the priced scope depends on which sheet is opened.
 
 **Evidence**
 
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · Summary Str. declared count (row 136) → 2 major bridges
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · 'Bridge' sheet → 5 major bridges
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · Sub-estimate sheet 'Major Bridge' → 5 major bridges
+- `NH 753B Draft DPR (Main Report)-R1.pdf` · page 32, Table 6-8 → 6 major bridges total (1 retained, 0 reconstructed, 5 new)
 
-**Recommended action.** Publish one structure schedule and derive the summary, the sub-estimates and the BOQ from it.
+**Recommended action.** Publish one structure schedule keyed by structure ID and disposition, and derive the summary, the sub-estimates and the BOQ from it.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Critical] STR-002 — 1 of 5 major bridges has deck area but no cost
+## [Major] CHN-003 — Structure register column 'Design Chainage (R5)' uses an undefined datum — 87 of 87 values outside the mainline extent
 
-In the Major Bridge sub-estimate, row 8 (existing chainage 68350.0) carries a slab area but a blank Amount. The sheet's Total of ₹184,947,991.00 is therefore the sum of only 4 of 5 bridges, while the Total Slab Area of 8,635.5 sqm covers all 5. The sheet's own unit rate (₹21,417.17/sqm) is computed by dividing a 4-bridge cost by a 5-bridge area, so it is meaningless as a rate.
+In sheet 'Summary Str.' the column headed 'Design Chainage (R5)' carries 87 numeric values ranging 320 to 37,917. The project's declared design extent is 116+670–172+900 (116,670–172,900 m). 87 of 87 values fall outside that range. The header names a route reference (R5) but no document in the pack defines what R5's zero point is, so a reviewer cannot tell whether these are design chainages on a secondary alignment or existing-road chainages mislabelled. The column cannot be joined to the mainline without that definition. A further 17 cells hold text such as '100 A', '400 A', '160 D'.
 
-**Why it matters.** The remaining major bridges are unpriced in the sub-estimate. Either their cost is hidden in a neighbouring line (making that line unauditable) or it is missing from the project cost entirely.
+**Why it matters.** Every structure in the DPR is joined to design drawings, quantities and BOQ lines by its design chainage. Where the register's datum is undefined, no structure in the summary can be matched to its design drawing without manual re-keying — which is exactly the labour this validation is meant to remove.
 
 **Evidence**
 
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' rows 5–9 → amounts: 7990000, 6970000, 12075000, BLANK, 157912991
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' total row → sum ₹184,947,991.00 over 8,635.5 sqm = ₹21,417.17/sqm
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Summary Str.' column 7 (header row) → header reads 'Design Chainage (R5)' _[reference: no definition of 'R5' found in the pack]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · same column, rows 7–128 → range 320 to 37,917; 87/87 outside the mainline extent _[reference: design extent 116,670–172,900 m]_
 
-**Recommended action.** Price every structure in the register, or state which line carries the cost and recompute the unit rate on a consistent base.
+**Recommended action.** Define the R5 datum in the document, or relabel the column to the datum it actually uses, and add a true design chainage column populated from the design drawings.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] EST-003 — Utility-shifting recap provision does not reconcile to its own detail sheet — ₹32.37 crore unexplained
+
+The recap's Utility Shifting line is a hardcoded formula '=500000000/1.18' — a fixed ₹500,000,000 before tax, i.e. ₹42.37 crore excluding GST. The same figure appears in the DPR's own cost summary, so it is the intended provision. The UTILITY worksheet that is supposed to itemise it concludes at ₹100,000,000 ('Say : ₹100,000,000'), i.e. ₹10.00 crore. The worksheet itemises 6 utility categories and prices 2 of them; the remaining 4 carry zero: S, S, S, S. The two differ by ₹32.37 crore (4.24×). The provision is typed into the summary rather than linked to the worksheet that computes it, and no worksheet accounts for the balance.
+
+**Why it matters.** ₹32.37 crore of the stated project cost has no supporting workings. Nothing on the record shows what the balance covers, so the figure cannot be checked against measured utility quantities — and a provision with no basis is what a variation claim is priced against after award. This establishes that the detail does not reconcile; it does not by itself show that the provision is wrong, since the DPR lists far more utilities than the worksheet prices.
+
+**Evidence**
+
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'RECAP (HAM)' cell C28 → formula =500000000/1.18 = ₹423,728,813.56 _[reference: UTILITY sheet 'Say :' = ₹100,000,000]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'UTILITY' row 77 → 'Say : ₹100,000,000'
+- `NH 753B Draft DPR (Main Report)-R1.pdf` · page 51, Table 10-1 'Utility Shifting Excl GST' → ₹42,37,28,814 — the same figure as the recap
+
+**Recommended action.** Attach agency-wise utility estimates that build the provision up to the stated amount, or link the recap line to the worksheet total and state the basis for the balance.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
@@ -206,6 +196,41 @@ Schedule D's operative definitions name IRC:SP:73-2018 — the Manual of Specifi
 - `Schedule D (NH-753B).pdf` · page 2, Annexure → IRC:SP:84-2019 mandated
 
 **Recommended action.** Amend the definition to IRC:SP:84-2019 so the defined term matches the annexure.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] STD-002 — TCS schedule describes widening a 4-lane road to 6 lanes — the project is 2-lane to 4-lane
+
+35 of the 53 rows in the workbook's 'TCS Schedule' carry the description 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' — covering 22,666 m, 40.3% of the declared 56,230 m extent, against codes TCS-1, TCS-2, TCS-2A, TCS-3. The project itself is the upgradation of an existing 2-lane carriageway to 4-lane, and the DPR's own key-features table records an existing carriageway of 'Two Lane with Paved Shoulders'. A 4-lane-to-6-lane description therefore describes work outside the sanctioned scope, on the very schedule that prices the carriageway.
+
+**Why it matters.** The schedule that prices the largest cost line in the estimate is labelled for a different scope than the one awarded. Either the text is stale and the quantities are right, or the quantities were measured for a six-lane section. Nothing in the document says which, so a reviewer cannot confirm what the carriageway rate is actually being paid for — and a stale description on a priced schedule is exactly what a variation claim is built on.
+
+**Evidence**
+
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 7 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' _[reference: project scope: 2-lane to 4-lane]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 9 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' _[reference: project scope: 2-lane to 4-lane]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 10 → TCS-2: 'Six lane VUP approach with full ht RE wall with 10m wide service raod on both side' _[reference: project scope: 2-lane to 4-lane]_
+- `NH 753B Draft DPR (Main Report)-R1.pdf` · page 11, Table 2-2 'Key Features' → Existing Carriageway: 'Two Lane with Paved Shoulders' _[reference: 4-lane-to-6-lane widening is not this project]_
+
+**Recommended action.** Correct the TCS descriptions and codes to the awarded 2-to-4-lane scope, or issue the six-lane sections as a separate sanctioned scope with their own quantities.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] STR-002 — 1 of 5 major bridges has deck area but no cost, with contradicting status entries
+
+In the Major Bridge sub-estimate, row 8 (existing chainage 68350.0) carries a slab area of 2,355 sqm but a blank Amount. Row 8 also carries 'New Construction at Both side' and 'Retained' in the same record, so the sheet states this structure is both new construction and retained. The sheet's Total of ₹184,947,991.00 therefore sums only 4 of 5 structures, while the Total Slab Area of 8,635.5 sqm covers all 5; any unit rate derived from those two totals is computed on inconsistent denominators until this row is resolved.
+
+**Why it matters.** One structure in the register carries a measured area with no priced amount and a contradictory status. Either its cost sits inside a neighbouring line — which then cannot be audited — or it is absent from the sub-estimate. The blank does not by itself prove the project total omits it, so the sheet must say which line carries it.
+
+**Evidence**
+
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' rows 5–9 → amounts: 7990000, 6970000, 12075000, BLANK, 157912991
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' row 8 → slab area 2,355 sqm, Amount blank; 'New Construction at Both side' | 'Retained'
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'Major Bridge' total row → sum ₹184,947,991.00 over 8,635.5 sqm
+
+**Recommended action.** State the status of each structure in the register, and either price this one or name the line that carries its cost; recompute any unit rate on a consistent set of structures.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
