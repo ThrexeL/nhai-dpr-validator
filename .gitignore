@@ -1,0 +1,8 @@
+# NHAI sample data is hackathon-confidential and 681 MB.
+# The notice forbids sharing it, so it never enters this repo.
+data/
+dist/
+__pycache__/
+*.pyc
+rivet_derive*.py
+out/single/
