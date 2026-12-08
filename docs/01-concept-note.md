@@ -26,7 +26,7 @@ The hackathon notice prioritizes **reliability, explainability, and practical ut
 
 ## 3. Approach: Deterministic Rules with Cell-Level Provenance
 
-`dpr-validator` uses **no LLM at validation time**. Built in offline Python (`openpyxl` + `PyMuPDF`, 50.4 KB single module, zero external APIs or data uploads), it runs four deterministic stages:
+`dpr-validator` uses **no LLM at validation time**. Built in offline Python (`openpyxl` + `PyMuPDF`, 61.7 KB single module, zero external APIs or data uploads), it runs four deterministic stages:
 
 1. **Dual-view ingestion:** Loads the Excel workbook in both `data_only=False` (live formulas) and `data_only=True` (cached values) modes, reads PDFs by page, and records byte lengths and SHA-256 hashes of all inputs.
 2. **Shared fact extraction (`Facts`):** Extracts declared DPR extent, TCS segments, competing length claims, sub-estimate headers, recap lines, and structure registers once per run.
