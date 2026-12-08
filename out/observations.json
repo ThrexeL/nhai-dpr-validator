@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-08T21:01:05+05:30",
+  "generated_at": "2026-12-08T21:18:25+05:30",
   "engine": {
     "name": "dpr-validator",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "method": "deterministic rule engine; no LLM at validation time"
   },
   "project": {
@@ -29,18 +29,33 @@
       "file": "Technical Schedules (PDF Files)\\Schedule D (NH-753B).pdf",
       "bytes": 272469,
       "sha256": "516cd72d5cc63a708b1183e7ba4aa521e1b46a467f15a9649450e6c2a6eb9d5b"
+    },
+    {
+      "file": "Technical Schedules (PDF Files)\\Schedule B (NH-753B).pdf",
+      "bytes": 1564801,
+      "sha256": "9b9ebfcc3cfddf917316f2dcae3c1122d53581c2b7ccd16fbebca32c37d2923e"
+    },
+    {
+      "file": "Typical Cross Sections\\TCS Schedule NH-753B (02-09-2026).pdf",
+      "bytes": 160548,
+      "sha256": "61e66bb18f806779f4187b7c141c7b84c7fffe92d6f0e62943a5efe1ee1ee607"
+    },
+    {
+      "file": "Reports\\NH 753B - Pavement Design Report.pdf",
+      "bytes": 6962486,
+      "sha256": "96aa362d8cf880e7e2d83389fade26f37666c67cf5b3b18b210be966d269709b"
     }
   ],
   "summary": {
-    "total": 13,
+    "total": 19,
     "by_severity": {
-      "Critical": 6,
-      "Major": 6,
+      "Critical": 7,
+      "Major": 11,
       "Minor": 1,
       "Advisory": 0
     },
-    "rules_evaluated": 12,
-    "rules_fired": 10
+    "rules_evaluated": 17,
+    "rules_fired": 15
   },
   "rules": [
     {
@@ -124,6 +139,41 @@
       "rule_id": "STD-002",
       "name": "TCS schedule text describes a lane configuration the project does not build",
       "checked": 53,
+      "fires": 1,
+      "note": ""
+    },
+    {
+      "rule_id": "PAV-001",
+      "name": "Design crust is thinner than the contract's stated minimum",
+      "checked": 6,
+      "fires": 2,
+      "note": ""
+    },
+    {
+      "rule_id": "PAV-002",
+      "name": "Service road is designed flexible where the contract mandates rigid",
+      "checked": 1,
+      "fires": 1,
+      "note": ""
+    },
+    {
+      "rule_id": "PAV-003",
+      "name": "Trial pits are reported outside the project's own extent",
+      "checked": 1,
+      "fires": 1,
+      "note": ""
+    },
+    {
+      "rule_id": "PAV-004",
+      "name": "Drawing title block belongs to a different project",
+      "checked": 1,
+      "fires": 1,
+      "note": ""
+    },
+    {
+      "rule_id": "PAV-005",
+      "name": "One layer thickness is stated two ways inside the same report",
+      "checked": 2,
       "fires": 1,
       "note": ""
     }
@@ -292,6 +342,36 @@
       "status": "machine-generated · requires officer review"
     },
     {
+      "rule_id": "PAV-001",
+      "title": "Main-carriageway BC is designed 40 mm against a contractual minimum of 50 mm",
+      "severity": "Critical",
+      "statement": "Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. It is not an engineering preference: Schedule B forecloses the argument in advance.",
+      "impact": "The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Getting this wrong is not a paperwork defect — it is the difference between a pavement designed for the traffic it must carry over the concession period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.",
+      "evidence": [
+        {
+          "document": "Schedule B (NH-753B).pdf",
+          "locator": "page 25, cl.5.3.1 table",
+          "extracted": "BC minimum crust thickness 50 mm",
+          "reference": "contractual minimum ('shall in no case be less than')"
+        },
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 88, Table 9-1 (Proposed Flexible Crust, Main Carriageway)",
+          "extracted": "BC 40 mm",
+          "reference": "Schedule B minimum: BC 50 mm"
+        },
+        {
+          "document": "Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
+          "locator": "TCS flexible sheets (e.g. sheet 2)",
+          "extracted": "main-carriageway gross section carries the design crust, not the Schedule B minimum",
+          "reference": "the same thinner crust is drawn and priced"
+        }
+      ],
+      "action": "Reconcile the design to the Schedule B minimum (or issue a formal deviation under Schedule D), and correct whichever of the design report, the TCS sheets and the priced quantities carries the non-compliant thickness.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
       "rule_id": "STR-001",
       "title": "Minor bridge count contradicts the DPR's own structure table",
       "severity": "Critical",
@@ -432,6 +512,138 @@
         }
       ],
       "action": "Attach a build-up for this line, or replace it with a number linked to a worksheet that itemises it.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
+      "rule_id": "PAV-001",
+      "title": "Rigid main-carriageway GSB is designed below the Schedule B minimum",
+      "severity": "Major",
+      "statement": "For the rigid main-carriageway sections, Schedule B cl.5.3.1 requires GSB 300 mm, PQC 300 mm 'as per TCS-13'. The Pavement Design Report's Table 9-2 proposes GSB 200 mm, PQC 300 mm. The GSB is the layer that differs: the design adopts the flexible section's 200 mm GSB beneath a rigid pavement the contract specifies at 300 mm.",
+      "impact": "A rigid pavement's support layer is what the slab is designed against; a 100 mm shortfall in GSB changes the analysis the slab thickness rests on. The PQC thickness itself matches the contract, which makes the GSB the single point of departure — easy to miss on a drawing, and expensive to remedy after the sub-base is laid.",
+      "evidence": [
+        {
+          "document": "Schedule B (NH-753B).pdf",
+          "locator": "page 25, cl.5.3.1 rigid table",
+          "extracted": "GSB 300 mm, PQC 300 mm",
+          "reference": "contractual minimum for TCS-13 rigid sections"
+        },
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 88, Table 9-2",
+          "extracted": "GSB 200 mm, PQC 300 mm",
+          "reference": "design value"
+        }
+      ],
+      "action": "Adopt the 300 mm GSB the contract specifies for rigid sections, or record a formal deviation with its design justification.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
+      "rule_id": "PAV-002",
+      "title": "Service-road schedule designs a flexible pavement where Schedule B mandates rigid for service roads and slip roads",
+      "severity": "Major",
+      "statement": "Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does give a rigid service-road option, so the report itself contains both answers; only the flexible one reaches the priced quantities.",
+      "impact": "Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.",
+      "evidence": [
+        {
+          "document": "Schedule B (NH-753B).pdf",
+          "locator": "page 25, cl.5.2.3",
+          "extracted": "'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025'",
+          "reference": "mandatory, no clause allowing flexible"
+        },
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 89, Table 9-3",
+          "extracted": "flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm",
+          "reference": "Table 9-4 in the same report also proposes a rigid service road"
+        },
+        {
+          "document": "Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
+          "locator": "TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-)",
+          "extracted": "flexible connecting-road section drawn and priced",
+          "reference": "Schedule B requires rigid for service/slip roads"
+        }
+      ],
+      "action": "Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
+      "rule_id": "PAV-003",
+      "title": "Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent",
+      "severity": "Major",
+      "statement": "The Pavement Design Report states its existing-crust and subgrade investigation was 'measured along the project stretch from Ch. 180+000 to Ch. 265+500'. The project this report belongs to is 116+670 to 172+900 — a different 56.230 km. The report's own Table 6-1 then lists investigation chainages from 124+000 to 174+900, which is neither of those two ranges. Three different extents are therefore in play in one chapter, and the stated range does not intersect the project at all.",
+      "impact": "The subgrade CBR governs the crust thickness, so the design's central input is attributed to ground the project does not cover. Either the sentence is a carry-over from another report or the investigation genuinely happened elsewhere; in both cases a reviewer cannot confirm the pavement was designed against this stretch's subgrade, and the design loses its evidential basis.",
+      "evidence": [
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 23, §6.1 (existing crust investigation)",
+          "extracted": "'from Ch. 180+000 to Ch. 265+500'",
+          "reference": "project extent 116+670 to 172+900"
+        },
+        {
+          "document": "Reports/NH 753B Draft DPR (Main Report)-R1.pdf",
+          "locator": "page 9",
+          "extracted": "project extent 116+670 to 172+900",
+          "reference": "the extent every other input is measured against"
+        },
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 23/24, Table 6-1 'Existing Crust Thickness'",
+          "extracted": "investigation chainages 124+000 to 174+900 (18 pits)",
+          "reference": "neither the stated §6.1 range nor the project extent"
+        }
+      ],
+      "action": "Correct the stated investigation range, and confirm the subgrade CBR used in the design comes from pits inside the project extent.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
+      "rule_id": "PAV-004",
+      "title": "Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one",
+      "severity": "Major",
+      "statement": "Page 131 of the Pavement Design Report is a 'Reinforcement Drawing of Rigid Pavement'. Its title block reads 'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328' and names the client's project implementation unit as 'PIU-Bhavnagar', dated 10-09-2026. This report is for NH-753B, GJ/MH Border–Sagbara–Dediapada–Netrang, a 2-lane-to-4-lane project at Ch. 116+670–172+900. A rigid-pavement reinforcement drawing for a different project on a different alignment is bound into it.",
+      "impact": "The reinforcement drawing is the sheet a site engineer would build the rigid sections from. A title block naming another project and another PIU means whoever issued the report did not verify its contents against the works it describes — and it puts every other sheet in the same report under question, which matters because the same report is the sole evidence for the crust design.",
+      "evidence": [
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 131, title block",
+          "extracted": "'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328', PIU-Bhavnagar, 10-09-2026",
+          "reference": "this report: NH-753B, Ch. 116+670 to 172+900"
+        },
+        {
+          "document": "Reports/NH 753B Draft DPR (Main Report)-R1.pdf",
+          "locator": "page 9",
+          "extracted": "project extent 116+670 to 172+900",
+          "reference": "the works this report is issued for"
+        }
+      ],
+      "action": "Replace the sheet with the reinforcement drawing prepared for NH-753B, and check the remaining drawing sheets for the same carry-over.",
+      "confidence": "high",
+      "status": "machine-generated · requires officer review"
+    },
+    {
+      "rule_id": "PAV-005",
+      "title": "The adopted PQC thickness is stated as 300 mm and 230 mm at different points in the same report",
+      "severity": "Major",
+      "statement": "The Pavement Design Report states its adopted PQC thickness twice, and the two statements disagree: page 51 says 300 mm; page 80 says 230 mm. Both sentences use identical wording — 'the adopted Pavement thickness for PQC layer is ... which is same as the Existing Rigid Pavement' — so neither is a draft edit; the report simply carries two adopted values.",
+      "impact": "The PQC thickness is the single number the rigid pavement is costed and built against. Two adopted values in one report mean the schedule, the drawing and the estimate can each be traced to a different authority, and the discrepancy is invisible to anyone reading only the chapter they need.",
+      "evidence": [
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 51",
+          "extracted": "adopted PQC thickness 300 mm",
+          "reference": "the other statement of the same value"
+        },
+        {
+          "document": "Reports/NH 753B - Pavement Design Report.pdf",
+          "locator": "page 80",
+          "extracted": "adopted PQC thickness 230 mm",
+          "reference": "the other statement of the same value"
+        }
+      ],
+      "action": "Fix a single adopted PQC thickness and correct the other statement and any drawing or quantity derived from it.",
       "confidence": "high",
       "status": "machine-generated · requires officer review"
     },
