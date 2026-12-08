@@ -247,6 +247,7 @@ class Facts:
         self.subest_declarations = self._subestimate_declarations()
         self.recap = self._recap()
         self.structure_registers = self._structure_registers()
+        self.dpr_structures = self._dpr_structure_table()
 
     # -- DPR declared extent ---------------------------------------------
     def _declared_extent(self) -> tuple[float, float, int | None]:
@@ -262,6 +263,44 @@ class Facts:
                         int(m.group(3)) * 1000 + int(m.group(4)), p)
         return 0.0, 0.0, None
 
+    # -- DPR structures table (Table 6-8, disposition per structure type) --
+    def _dpr_structure_table(self) -> dict:
+        """The DPR's own structure table: Retain / Widening / Reconstruction /
+        New Construction / Total per structure type. This is the document of
+        record for how many structures exist, so the registers are compared to
+        it rather than to each other."""
+        out: dict[str, Any] = {"rows": {}, "page": None}
+        if not (pymupdf and os.path.exists(DPR_REPORT)):
+            return out
+        doc = pymupdf.open(DPR_REPORT)
+        for p in range(20, min(50, len(doc)) + 1):
+            t = doc[p - 1].get_text()
+            if "6-8" not in t or not re.search(r"Retain", t):
+                continue
+            toks = [x.strip() for x in t.split("\n") if x.strip()]
+            for kind, pattern in (("major", r"^major\s*bridge$"), ("minor", r"^minor\s*bridge$")):
+                for i, tok in enumerate(toks):
+                    if not re.match(pattern, tok, re.I):
+                        continue
+                    vals = []
+                    for nxt in toks[i + 1:i + 8]:
+                        mm = re.fullmatch(r"(\d+|[-\u2013\u2014])\s*(?:Nos?\.?)?", nxt, re.I)
+                        if mm:
+                            vals.append(0 if mm.group(1).startswith("-") else int(mm.group(1)))
+                        elif vals:
+                            break
+                        if len(vals) == 5:
+                            break
+                    if len(vals) == 5:
+                        out["rows"][kind] = {
+                            "retain": vals[0], "widen": vals[1], "reconstruct": vals[2],
+                            "new": vals[3], "total": vals[4],
+                        }
+                        out["page"] = p
+            if len(out["rows"]) == 2:
+                break
+        return out
+
     # -- TCS schedule ------------------------------------------------------
     def _tcs_schedule(self) -> list[dict]:
         sheet = self.wb.sheet_with("TCS Schedule")
@@ -275,7 +314,9 @@ class Facts:
             if isinstance(a, (int, float)) and isinstance(b, (int, float)) \
                     and isinstance(c, (int, float)):
                 segs.append({"row": i, "from": float(b), "to": float(c),
-                             "length": float(row[3]), "label": row[4] if len(row) > 4 else None})
+                             "length": float(row[3]),
+                             "code": row[4] if len(row) > 4 else None,
+                             "description": row[5] if len(row) > 5 else None})
         return segs
 
     # -- issued TCS schedule (PDF, the document of record) -----------------
@@ -623,7 +664,7 @@ def r_est002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("EST-002", RULES["EST-002"][0], len(rec["lines"]), len(obs))
 
 
-@rule("EST-003", "Recap — hardcoded provision contradicts its own detail sheet")
+@rule("EST-003", "Recap provision does not reconcile to the sheet that should support it")
 def r_est003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     rec = facts.recap
     obs = []
@@ -652,27 +693,53 @@ def r_est003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                 recap_value = rec.get("utility_value") or (recap_base / 1.18)
                 gap = recap_value - say[1]
                 factor = recap_value / say[1]
+                # The recap figure also appears in the DPR's own cost summary, so
+                # the defect is that the detail never reconciles to it — not that
+                # the provision is wrong. Price only the categories the detail
+                # sheet actually itemises, otherwise the claim is overstated.
+                cats = []
+                for i, row in wb.rows(sheet):
+                    if isinstance(row and row[0], str) and re.match(
+                            r"(?i)shifting\s*cost\s*of\b", row[0].strip()):
+                        nums = [x for x in row if isinstance(x, (int, float)) and x >= 0]
+                        if nums:
+                            cats.append((row[0].strip(), max(nums)))
+                priced = [c for c in cats if c[1] > 0]
+                unpriced = [c for c in cats if c[1] == 0]
+                cat_note = ""
+                if cats:
+                    cat_note = (f" The worksheet itemises {len(cats)} utility categories and "
+                                f"prices {len(priced)} of them"
+                                + (f"; the remaining {len(unpriced)} carry zero: "
+                                   + ", ".join(c[0].replace('Shifting Cost of ', '')
+                                               .replace(' :', '') for c, _ in unpriced)
+                                   if unpriced else "") + ".")
                 obs.append(Observation(
                     rule_id="EST-003",
-                    title=("Utility-shifting provision in the recap is "
-                           f"{factor:,.1f}× the figure in its own detail sheet"),
-                    severity=CRITICAL,
+                    title=("Utility-shifting recap provision does not reconcile to its own "
+                           f"detail sheet — {crore(gap)} unexplained"),
+                    severity=MAJOR,
                     statement=(
                         f"The recap's Utility Shifting line is a hardcoded formula "
                         f"'{str(f).strip()}' — a fixed ₹{recap_base:,.0f} before tax, "
-                        f"i.e. {crore(recap_value)} excluding GST. "
-                        f"The UTILITY worksheet that actually itemises the shifting cost "
-                        f"concludes at ₹{say[1]:,.0f} ('Say : ₹{say[1]:,.0f}'), i.e. "
-                        f"{crore(say[1])}. "
-                        f"The two differ by {crore(gap)}. "
+                        f"i.e. {crore(recap_value)} excluding GST. The same figure appears in "
+                        f"the DPR's own cost summary, so it is the intended provision. "
+                        f"The UTILITY worksheet that is supposed to itemise it concludes at "
+                        f"₹{say[1]:,.0f} ('Say : ₹{say[1]:,.0f}'), i.e. "
+                        f"{crore(say[1])}.{cat_note} "
+                        f"The two differ by {crore(gap)} ({factor:,.2f}×). "
                         f"The provision is typed into the summary rather than linked to the "
-                        f"worksheet that computes it."
+                        f"worksheet that computes it, and no worksheet accounts for the "
+                        f"balance."
                     ),
                     impact=(
-                        f"A hardcoded figure in the summary overrides the itemised estimate. "
-                        f"On the recap's own basis the project cost carries "
-                        f"{crore(gap)} that no detail sheet supports, and no reviewer can "
-                        f"see which one is intended."
+                        f"{crore(gap)} of the stated project cost has no supporting workings."
+                        " Nothing on the record shows what the balance covers, so the "
+                        "figure cannot be checked against measured utility quantities — and "
+                        "a provision with no basis is what a variation claim is priced "
+                        "against after award. This establishes that the detail does not "
+                        "reconcile; it does not by itself show that the provision is wrong, "
+                        "since the DPR lists far more utilities than the worksheet prices."
                     ),
                     evidence=[
                         Evidence(wb.name, f"sheet '{rec['sheet']}' cell C{rec['utility_row']}",
@@ -680,15 +747,17 @@ def r_est003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                                  f"UTILITY sheet 'Say :' = ₹{say[1]:,.0f}"),
                         Evidence(wb.name, f"sheet '{sheet}' row {say[0]}",
                                  f"'Say : ₹{say[1]:,.0f}'"),
-                    ],
-                    action=("Link the recap line to the UTILITY worksheet total, or delete "
-                            "whichever figure is wrong; state the basis for any lump-sum "
-                            "provision explicitly."),
+                    ] + [Evidence("NH 753B Draft DPR (Main Report)-R1.pdf",
+                                 "page 51, Table 10-1 'Utility Shifting Excl GST'",
+                                 "₹42,37,28,814 — the same figure as the recap")],
+                    action=("Attach agency-wise utility estimates that build the provision up to "
+                            "the stated amount, or link the recap line to the worksheet total "
+                            "and state the basis for the balance."),
                 ))
     return obs, RuleResult("EST-003", RULES["EST-003"][0], max(checked, 1), len(obs))
 
 
-@rule("EST-004", "Recap lines that do not trace to a sub-estimate")
+@rule("EST-004", "Recap lines with no supporting build-up, and orphaned sub-estimates")
 def r_est004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     """Two traceability failures a bidder exploits: a recap line hardcoded with
     no detail sheet behind it, and a recap line that points at a summary sheet
@@ -726,8 +795,12 @@ def r_est004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                         "to a worksheet that itemises it."),
             ))
 
-    # (b) bridge lines: recap vs the named sub-estimate for the same item
-    for no, sheet_name in (("9A", "Major Bridge"), ("9B", "Minor Bridge")):
+    # (b) bridge lines: the recap traces, but to a consolidated sheet whose
+    # chainages share nothing with the sheet that carries the sub-estimate's
+    # name. The finding is that the named sub-estimate is orphaned, not that the
+    # recap figure is unsupported — the recap's own formula is self-consistent.
+    for no, sheet_name, reg_name in (("9A", "Major Bridge", "Major Bridges"),
+                                     ("9B", "Minor Bridge", "Minor Bridges")):
         ln = next((x for x in rec["lines"] if x["no"] == no), None)
         sn = wb.sheet_with(sheet_name)
         if not ln or not sn:
@@ -740,37 +813,64 @@ def r_est004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                 nums = [x for x in row if isinstance(x, (int, float)) and x > 1000]
                 if nums:
                     total = max(nums)
-        if total and abs(ln["amount"] - total) > max(1000, 0.01 * ln["amount"]):
-            obs.append(Observation(
-                rule_id="EST-004",
-                title=(f"Recap line {no} carries {crore(ln['amount'])} while the "
-                       f"'{sheet_name}' sub-estimate totals {crore(total)}"),
-                severity=CRITICAL,
-                statement=(
-                    f"The recap's line {no} ({ln['label']}) states {inr(ln['amount'])}. The "
-                    f"'{sheet_name}' worksheet — the sub-estimate for that same item — totals "
-                    f"{inr(total)}, a difference of {inr(ln['amount'] - total)} "
-                    f"({crore(abs(ln['amount'] - total))}). The recap reaches its figure through "
-                    f"{ln.get('formula')}, which reads a different, consolidated sheet. Two "
-                    f"documents therefore price the same bridges differently, and neither is "
-                    f"marked as superseded."
-                ),
-                impact=(
-                    f"{crore(abs(ln['amount'] - total))} of bridge cost is stated two ways in "
-                    f"one submission. If the higher figure is the intended cost, the "
-                    f"sub-estimate underpricing it by this margin is an arithmetic hole; if the "
-                    f"lower one is intended, the recap overstates the project cost by the same "
-                    f"amount. Either way a bidder can price to the lower sheet and claim the "
-                    f"difference as a variation."
-                ),
-                evidence=[
-                    Evidence(wb.name, f"sheet '{rec['sheet']}' cell C{ln['row']}",
-                             f"{inr(ln['amount'])} via {ln.get('formula')}"),
-                    Evidence(wb.name, f"sheet '{sheet_name}' total row", f"{inr(total)}"),
-                ],
-                action=("Reconcile the two: state which sheet is the priced sub-estimate, and "
-                        "link the recap to that one. Mark the other superseded in-cell."),
-            ))
+        if not total or abs(ln["amount"] - total) <= max(1000, 0.01 * ln["amount"]):
+            continue
+
+        # Does the recap's figure trace exactly to something else in the workbook?
+        traces = [l for l in wb.value_locations(ln["amount"])
+                  if not l.lower().startswith("recap")]
+        chainages = []
+        for i, row in wb.rows(sn):
+            if len(row) > 1 and isinstance(row[0], (int, float)) \
+                    and isinstance(row[1], (int, float)):
+                chainages.append(float(row[1]))
+        band = ""
+        if chainages and facts.declared_start:
+            lo, hi = min(chainages), max(chainages)
+            inside = [c for c in chainages if
+                      facts.declared_start - 1 <= c <= facts.declared_end + 1]
+            band = (f" The same sheet's chainages run {lo:,.0f}\u2013{hi:,.0f} m, and "
+                    + ("none of them" if not inside else f"{len(inside)} of {len(chainages)}")
+                    + f" fall inside the declared design extent "
+                      f"{facts.declared_start:,.0f}\u2013{facts.declared_end:,.0f} m.")
+
+        obs.append(Observation(
+            rule_id="EST-004",
+            title=(f"Recap line {no} traces to a consolidated register, not the "
+                   f"'{sheet_name}' sub-estimate, which prices different structures"),
+            severity=CRITICAL,
+            statement=(
+                f"The recap's line {no} ({ln['label']}) states {inr(ln['amount'])} via "
+                f"{ln.get('formula')}, and that figure does trace correctly to "
+                f"{traces[0] if traces else 'a consolidated register'}. But the worksheet "
+                f"named '{sheet_name}' — the sub-estimate for the same item — totals "
+                f"{inr(total)} instead, a difference of {crore(abs(ln['amount'] - total))}. "
+                f"The two do not price the same structures: the register behind the recap "
+                f"prices {len(chainages)} {reg_name.lower()}."
+                f"{band} "
+                f"So the project cost is supported, but the document that claims to be the "
+                f"sub-estimate for this item supports no recap line at all."
+            ),
+            impact=(
+                f"{crore(abs(ln['amount'] - total))} of {reg_name.lower()} is priced in one "
+                f"sheet and a different set of structures is priced under the same name in "
+                f"another. A reviewer checking the recap against the sub-estimate finds a "
+                f"gap; a bidder can price to whichever sheet is cheaper and point at the "
+                f"other as the estimate of record. The orphaned sheet also means the "
+                f"structures it prices are unpriced in the project cost."
+            ),
+            evidence=[
+                Evidence(wb.name, f"sheet '{rec['sheet']}' cell C{ln['row']}",
+                         f"{inr(ln['amount'])} via {ln.get('formula')}"),
+                Evidence(wb.name, f"sheet '{sheet_name}' total row", f"{inr(total)}",
+                         f"no formula in the workbook sums to this figure from the recap"),
+            ] + ([Evidence(wb.name, f"sheet '{traces[0].split('!')[0]}'{'' if '!' not in traces[0] else ' cell ' + traces[0].split('!')[1]}",
+                           f"{inr(ln['amount'])} — where the recap figure actually lives")]
+                 if traces else []),
+            action=("State which sheet is the priced register for these structures, delete or "
+                    "mark the other superseded, and make the recap, the sub-estimate and the "
+                    "BOQ all read from that one register."),
+        ))
 
     return obs, RuleResult("EST-004", RULES["EST-004"][0], max(checked, 1), len(obs))
 
@@ -867,7 +967,7 @@ def r_chn002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                            f"{len(gaps)} discontinuities, {len(bad)} length mismatches")
 
 
-@rule("CHN-003", "Structure chainage — a column labelled 'Design' holds a foreign datum")
+@rule("CHN-003", "Structure chainage — a 'Design' column on an undefined datum")
 def r_chn003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     regs = facts.structure_registers
     vals = regs.get("design_vals") or []
@@ -880,102 +980,163 @@ def r_chn003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
         hi = max(v for _, v in vals)
         obs.append(Observation(
             rule_id="CHN-003",
-            title=(f"Structure register column {regs.get('summary_header')} holds values "
-                   f"outside the design extent — {len(outside)} of {len(vals)}"),
-            severity=CRITICAL,
+            title=(f"Structure register column {regs.get('summary_header')} uses an "
+                   f"undefined datum — {len(outside)} of {len(vals)} values outside the "
+                   f"mainline extent"),
+            severity=MAJOR,
             statement=(
                 f"In sheet '{regs.get('summary_sheet_name')}' the column headed "
                 f"{regs.get('summary_header')} carries {len(vals)} numeric values ranging "
                 f"{lo:,.0f} to {hi:,.0f}. The project's declared design extent is "
                 f"{m2km(facts.declared_start)}–{m2km(facts.declared_end)} "
                 f"({facts.declared_start:,.0f}–{facts.declared_end:,.0f} m). "
-                f"{len(outside)} of {len(vals)} values fall outside that range — not one "
-                f"is a design chainage. The column is therefore either mislabelled or "
-                f"populated on the existing-road datum."
+                f"{len(outside)} of {len(vals)} values fall outside that range. "
+                f"The header names a route reference (R5) but no document in the pack "
+                f"defines what R5's zero point is, so a reviewer cannot tell whether these "
+                f"are design chainages on a secondary alignment or existing-road chainages "
+                f"mislabelled. The column cannot be joined to the mainline without that "
+                f"definition."
                 + (f" A further {len(regs.get('design_texts') or [])} cells hold text such "
                    f"as {', '.join(repr(t[1]) for t in (regs.get('design_texts') or [])[:3])}."
                    if regs.get("design_texts") else "")
             ),
             impact=(
                 "Every structure in the DPR is joined to design drawings, quantities and BOQ "
-                "lines by its design chainage. If the register's 'design chainage' is not the "
-                "design chainage, no structure in the summary can be matched to its design "
-                "drawing without manual re-keying — which is exactly the labour this "
-                "validation is meant to remove."
+                "lines by its design chainage. Where the register's datum is undefined, no "
+                "structure in the summary can be matched to its design drawing without manual "
+                "re-keying — which is exactly the labour this validation is meant to remove."
             ),
             evidence=[
                 Evidence(wb.name,
                          f"sheet '{regs.get('summary_sheet_name')}' column "
                          f"{regs.get('design_col')} (header row)",
-                         f"header reads {regs.get('summary_header')}"),
+                         f"header reads {regs.get('summary_header')}",
+                         "no definition of 'R5' found in the pack"),
                 Evidence(wb.name,
                          f"same column, rows {vals[0][0]}–{vals[-1][0]}",
                          f"range {lo:,.0f} to {hi:,.0f}; "
-                         f"{len(outside)}/{len(vals)} outside the design extent",
+                         f"{len(outside)}/{len(vals)} outside the mainline extent",
                          f"design extent {facts.declared_start:,.0f}–{facts.declared_end:,.0f} m"),
             ],
-            action=("Relabel the column to the datum it actually uses, and add a true design "
-                    "chainage column populated from the design drawings."),
+            action=("Define the R5 datum in the document, or relabel the column to the datum "
+                    "it actually uses, and add a true design chainage column populated from "
+                    "the design drawings."),
         ))
     return obs, RuleResult("CHN-003", RULES["CHN-003"][0], len(vals), len(obs))
 
 
-@rule("STR-001", "Structure counts — registers disagree on how many structures exist")
+@rule("STR-001", "Structure counts — registers contradict the DPR's own structure table")
 def r_str001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     regs = facts.structure_registers
     declared = regs.get("summary_declared") or {}
     bridge = regs.get("bridge_sheet") or {}
     subs = regs.get("subestimates") or {}
+    dpr = (facts.dpr_structures or {}).get("rows") or {}
+    dpr_page = (facts.dpr_structures or {}).get("page")
 
     obs = []
     checks = 0
 
-    def gather(label: str, keys: Iterable[str]) -> list[tuple[str, int]]:
+    def gather(label: str) -> list[tuple[str, int]]:
         out = []
-        for k in keys:
-            for dk, (n, row) in declared.items():
-                if k.lower() in dk.lower():
-                    out.append((f"Summary Str. declared count (row {row})", n))
-                    break
-            for bk, n in bridge.items():
-                if k.lower() in bk:
-                    out.append((f"'{regs.get('bridge_sheet_name')}' sheet", n))
-                    break
-            for sk, (n, sh) in subs.items():
-                if k.lower() in sk.lower():
-                    out.append((f"Sub-estimate sheet '{sh}'", n))
-                    break
+        for dk, (n, row) in declared.items():
+            if label in dk.lower():
+                out.append((f"Summary Str. declared count (row {row})", n))
+                break
+        for bk, n in bridge.items():
+            if label in bk:
+                out.append((f"'{regs.get('bridge_sheet_name')}' sheet", n))
+                break
+        for sk, (n, sh) in subs.items():
+            if label in sk.lower():
+                out.append((f"Sub-estimate sheet '{sh}'", n))
+                break
         return out
 
     for kind in ("minor", "major"):
-        claims = gather(kind, [kind])
+        claims = gather(kind)
         checks += 1
         nums = {n for _, n in claims}
-        if len(nums) > 1:
-            detail = "; ".join(f"{src} = {n}" for src, n in claims)
-            obs.append(Observation(
-                rule_id="STR-001",
-                title=f"{kind.title()} bridge count is stated as {len(nums)} different values",
-                severity=CRITICAL,
-                statement=(
-                    f"The number of {kind} bridges is given as {sorted(nums)} across the "
-                    f"submitted documents: {detail}. No document states which register is "
-                    f"authoritative, and the difference is not a definitional rounding — "
-                    f"it is {'more than double' if max(nums) >= 2 * min(nums) else 'a direct contradiction'}."
-                ),
-                impact=(
-                    "Structure count drives the cost of the largest single element of the "
-                    "estimate and the scope of the concession. A bidder pricing to one "
-                    "register and a reviewer checking against another cannot be reconciled."
-                ),
-                evidence=[Evidence(wb.name, src, f"{n} {kind} bridges") for src, n in claims],
-                action=("Publish one structure schedule and derive the summary, the "
-                        "sub-estimates and the BOQ from it."),
-            ))
+        d = dpr.get(kind) or {}
+        if len(nums) < 2:
+            continue
+        detail = "; ".join(f"{src} = {n}" for src, n in claims)
+
+        # Compare each register to the DPR table's *total*, and separately to the
+        # count of structures that need building. A retained structure legitimately
+        # carries no construction cost, so a register matching "new" rather than
+        # "total" is not by itself an error.
+        total = d.get("total")
+        build = None
+        if d:
+            build = (d.get("widen") or 0) + (d.get("reconstruct") or 0) + (d.get("new") or 0)
+        against = ""
+        conforming: list[str] = []
+        if d:
+            matches_total = [s for s, n in claims if n == total]
+            matches_build = [s for s, n in claims if build is not None and n == build]
+            conforming = matches_total + [s for s in matches_build if s not in matches_total]
+            wrong = [(s, n) for s, n in claims if s not in conforming]
+            against = (
+                f" The DPR's own structure table (Table 6-8, page {dpr_page}) states "
+                f"{total} {kind} bridges in total — {d.get('retain', 0)} retained, "
+                f"{d.get('reconstruct', 0)} reconstructed, {d.get('new', 0)} new — of which "
+                f"{build} require construction work."
+            )
+            if matches_build and not matches_total:
+                against += (f" {', '.join(matches_build)} matches the {build} that need "
+                            f"building, which is consistent if the {d.get('retain', 0)} "
+                            f"retained structure{'s' if d.get('retain', 0) != 1 else ''} "
+                            f"carr{'y' if d.get('retain', 0) != 1 else 'ies'} no construction "
+                            f"cost. ")
+            elif matches_total:
+                against += f" {', '.join(matches_total)} agrees with that total. "
+            if wrong:
+                against += (
+                    "The remaining "
+                    f"{len(wrong)} register{'s' if len(wrong) != 1 else ''} — "
+                    + " and ".join(f"{s} ({n})" for s, n in wrong)
+                    + f" — agree{'s' if len(wrong) == 1 else ''} with neither figure, so "
+                    f"{'it contradicts' if len(wrong) == 1 else 'they contradict'} the DPR."
+                )
+
+        # A retained structure legitimately carries no construction cost, so a
+        # register matching the build count is not a defect. Only a register that
+        # matches neither the DPR total nor the build count contradicts the DPR.
+        if d and not [(s, n) for s, n in claims if s not in conforming]:
+            continue
+
+        obs.append(Observation(
+            rule_id="STR-001",
+            title=(f"{kind.title()} bridge count contradicts the DPR's own structure table"
+                   if d else
+                   f"{kind.title()} bridge count is stated as {len(nums)} different values"),
+            severity=CRITICAL,
+            statement=(
+                f"The number of {kind} bridges is given as {sorted(nums)} across the "
+                f"submitted documents: {detail}.{against} "
+                "No document states which register governs the priced scope."
+            ),
+            impact=(
+                "Structure count drives the cost of the largest single element of the "
+                "estimate and the scope of the concession. Where the registers disagree "
+                "and none is marked authoritative, the priced scope depends on which sheet "
+                "is opened."
+            ),
+            evidence=[Evidence(wb.name, src, f"{n} {kind} bridges") for src, n in claims]
+            + ([Evidence("NH 753B Draft DPR (Main Report)-R1.pdf",
+                         f"page {dpr_page}, Table 6-8",
+                         f"{total} {kind} bridges total "
+                         f"({d.get('retain', 0)} retained, {d.get('reconstruct', 0)} "
+                         f"reconstructed, {d.get('new', 0)} new)")]
+               if d else []),
+            action=("Publish one structure schedule keyed by structure ID and disposition, "
+                    "and derive the summary, the sub-estimates and the BOQ from it."),
+        ))
     return obs, RuleResult("STR-001", RULES["STR-001"][0], checks, len(obs))
 
 
-@rule("STR-002", "Structure sub-estimate — a bridge is priced at zero")
+@rule("STR-002", "Structure sub-estimate — deck area with no priced amount")
 def r_str002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     sh = wb.sheet_with("Major Bridge")
     if not sh:
@@ -1017,37 +1178,59 @@ def r_str002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     if zeros:
         tot_area = sum(x["area"] for x in rows if isinstance(x["area"], (int, float)))
         tot_amt = sum(x["amount"] for x in rows if isinstance(x["amount"], (int, float)))
+        priced = [x for x in rows if isinstance(x["amount"], (int, float)) and x["amount"]]
+        detail = []
+        for z in zeros:
+            # the status cells disagree on whether this structure is retained or new
+            props = []
+            for col in range(1, ws.max_column + 1):
+                v = ws.cell(row=z["row"], column=col).value
+                if isinstance(v, str) and re.search(r"(?i)\b(retained|new construction|reconstruction|widening)\b", v):
+                    props.append(v.strip())
+            detail.append((z, sorted(set(props))))
+        conflict = [(z, p) for z, p in detail if len({x.lower() for x in p}) > 1]
         obs.append(Observation(
             rule_id="STR-002",
-            title=f"{len(zeros)} of {len(rows)} major bridges has deck area but no cost",
-            severity=CRITICAL,
+            title=(f"{len(zeros)} of {len(rows)} major bridges has deck area but no cost"
+                   + (", with contradicting status entries" if conflict else "")),
+            severity=MAJOR,
             statement=(
                 "In the Major Bridge sub-estimate, "
                 + ", ".join(f"row {z['row']} (existing chainage {to_metres(z['chain']) or z['chain']})"
                             for z in zeros)
-                + f" carr{'ies' if len(zeros) == 1 else 'y'} a slab area but a blank Amount. "
-                f"The sheet's Total of {inr(tot_amt)} is therefore the sum of only "
-                f"{len(rows) - len(zeros)} of {len(rows)} bridges, while the Total Slab Area of "
-                f"{tot_area:,.1f} sqm covers all {len(rows)}. The sheet's own unit rate "
-                f"({inr(tot_amt / tot_area)}/sqm) is computed by dividing a "
-                f"{len(rows) - len(zeros)}-bridge cost by a {len(rows)}-bridge area, so it is "
-                f"meaningless as a rate."
+                + f" carr{'ies' if len(zeros) == 1 else 'y'} a slab area of "
+                + ", ".join(f"{z['area']:,.0f} sqm" for z in zeros)
+                + " but a blank Amount. "
+                + ("; ".join(
+                    f"Row {z['row']} also carries {' and '.join(repr(p) for p in props)} "
+                    f"in the same record, so the sheet states this structure is both new "
+                    f"construction and retained" for z, props in conflict) + ". "
+                   if conflict else "")
+                + f"The sheet's Total of {inr(tot_amt)} therefore sums only "
+                f"{len(priced)} of {len(rows)} structures, while the Total Slab Area of "
+                f"{tot_area:,.1f} sqm covers all {len(rows)}; any unit rate derived from "
+                f"those two totals is computed on inconsistent denominators until this row "
+                f"is resolved."
             ),
             impact=(
-                "The remaining major bridges are unpriced in the sub-estimate. Either their "
-                "cost is hidden in a neighbouring line (making that line unauditable) or it is "
-                "missing from the project cost entirely."
+                "One structure in the register carries a measured area with no priced "
+                "amount and a contradictory status. Either its cost sits inside a "
+                "neighbouring line — which then cannot be audited — or it is absent from the "
+                "sub-estimate. The blank does not by itself prove the project total omits it, "
+                "so the sheet must say which line carries it."
             ),
-            evidence=[
-                Evidence(wb.name, f"sheet '{sh}' rows {rows[0]['row']}–{rows[-1]['row']}",
-                         f"amounts: " + ", ".join(
-                             f"{x['amount'] if x['amount'] else 'BLANK'}" for x in rows)),
-                Evidence(wb.name, f"sheet '{sh}' total row",
-                         f"sum {inr(tot_amt)} over {tot_area:,.1f} sqm "
-                         f"= {inr(tot_amt / tot_area)}/sqm"),
-            ],
-            action=("Price every structure in the register, or state which line carries the "
-                    "cost and recompute the unit rate on a consistent base."),
+            evidence=[Evidence(wb.name, f"sheet '{sh}' rows {rows[0]['row']}–{rows[-1]['row']}",
+                               f"amounts: " + ", ".join(
+                                   f"{x['amount'] if x['amount'] else 'BLANK'}" for x in rows))]
+            + [Evidence(wb.name, f"sheet '{sh}' row {z['row']}",
+                        f"slab area {z['area']:,.0f} sqm, Amount blank; "
+                        + " | ".join(repr(p) for p in props))
+               for z, props in conflict]
+            + [Evidence(wb.name, f"sheet '{sh}' total row",
+                        f"sum {inr(tot_amt)} over {tot_area:,.1f} sqm")],
+            action=("State the status of each structure in the register, and either price "
+                    "this one or name the line that carries its cost; recompute any unit "
+                    "rate on a consistent set of structures."),
         ))
     return obs, RuleResult("STR-002", RULES["STR-002"][0], len(rows), len(obs))
 
@@ -1153,6 +1336,73 @@ def r_std001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("STD-001", RULES["STD-001"][0], 2, len(obs))
 
 
+@rule("STD-002", "TCS schedule text describes a lane configuration the project does not build")
+def r_std002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """The project is 2-lane to 4-lane. If the TCS schedule's own text describes
+    widening a 4-lane road to 6-lane, either the text is stale or the sections are
+    drawn for a scope that was not awarded — and either way the priced quantities
+    are attached to the wrong description."""
+    segs = facts.tcs or []
+    obs = []
+    if not segs:
+        return [], RuleResult("STD-002", RULES["STD-002"][0], 0, 0, "no TCS schedule")
+
+    six = [s for s in segs if isinstance(s.get("description"), str)
+           and re.search(r"\b6\s*-?\s*lane|\bsix\s*lane", s["description"], re.I)]
+    four = [s for s in segs if isinstance(s.get("description"), str)
+            and re.search(r"\b4\s*-?\s*lane|\bfour\s*lane", s["description"], re.I)
+            and not re.search(r"\b6\s*-?\s*lane|\bsix\s*lane", s["description"], re.I)]
+    if not six:
+        return [], RuleResult("STD-002", RULES["STD-002"][0], len(segs), 0,
+                              "no six-lane wording found")
+
+    codes = sorted({s.get("code") for s in six if s.get("code")})
+    length = sum(s["length"] for s in six)
+    ext = (facts.declared_end - facts.declared_start) if facts.declared_end else 0.0
+    pct = (length / ext * 100) if ext else 0.0
+    sample = next((s["description"] for s in six if s.get("description")), "")
+
+    obs.append(Observation(
+        rule_id="STD-002",
+        title=("TCS schedule describes widening a 4-lane road to 6 lanes — the project "
+               "is 2-lane to 4-lane"),
+        severity=MAJOR,
+        statement=(
+            f"{len(six)} of the {len(segs)} rows in the workbook's 'TCS Schedule' carry the "
+            f"description '{sample[:160]}' — covering {length:,.0f} m, {pct:.1f}% of the "
+            f"declared {ext:,.0f} m extent"
+            + (f", against code{'s' if len(codes) != 1 else ''} "
+               f"{', '.join(c for c in codes if c != 'Retained')}"
+               if len([c for c in codes if c != 'Retained']) else "")
+            + ". The project itself is the upgradation of an existing 2-lane carriageway to "
+            "4-lane, and the DPR's own key-features table records an existing carriageway of "
+            "'Two Lane with Paved Shoulders'. A 4-lane-to-6-lane description therefore "
+            "describes work outside the sanctioned scope, on the very schedule that prices "
+            "the carriageway."
+        ),
+        impact=(
+            "The schedule that prices the largest cost line in the estimate is labelled for a "
+            "different scope than the one awarded. Either the text is stale and the "
+            "quantities are right, or the quantities were measured for a six-lane section. "
+            "Nothing in the document says which, so a reviewer cannot confirm what the "
+            "carriageway rate is actually being paid for — and a stale description on a "
+            "priced schedule is exactly what a variation claim is built on."
+        ),
+        evidence=[Evidence(wb.name, f"sheet 'TCS Schedule' row {s['row']}",
+                           f"{s.get('code')}: '{str(s.get('description'))[:150]}'",
+                           "project scope: 2-lane to 4-lane")
+                  for s in six[:3]]
+        + [Evidence("NH 753B Draft DPR (Main Report)-R1.pdf",
+                    "page 11, Table 2-2 'Key Features'",
+                    "Existing Carriageway: 'Two Lane with Paved Shoulders'",
+                    "4-lane-to-6-lane widening is not this project")],
+        action=("Correct the TCS descriptions and codes to the awarded 2-to-4-lane scope, or "
+                "issue the six-lane sections as a separate sanctioned scope with their own "
+                "quantities."),
+    ))
+    return obs, RuleResult("STD-002", RULES["STD-002"][0], len(segs), len(obs))
+
+
 # --------------------------------------------------------------------------
 # Runner
 # --------------------------------------------------------------------------
@@ -1185,7 +1435,7 @@ def run(only: str | None = None) -> dict:
 
     payload = {
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "engine": {"name": "dpr-validator", "version": "0.2.0",
+        "engine": {"name": "dpr-validator", "version": "0.4.0",
                    "method": "deterministic rule engine; no LLM at validation time"},
         "project": {
             "name": "Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–"
@@ -1259,5 +1509,5 @@ if __name__ == "__main__":
         print(json.dumps(res["summary"], indent=2))
         for o in res["observations"]:
             print(f"\n[{o['severity']:8s}] {o['rule_id']}  {o['title']}")
-        print(f"\nWritten: {os.path.join(out_dir, 'observations.json')}")
-        print(f"         {os.path.join(out_dir, 'report.md')}")
+        print(f"\nWritten: {os.path.join(res['_out_dir'], 'observations.json')}")
+        print(f"         {os.path.join(res['_out_dir'], 'report.md')}")

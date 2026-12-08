@@ -8,7 +8,7 @@ produce the same findings, which is what makes an observation usable as a scruti
 
 ## What it does
 
-Given a DPR pack (main report PDF, technical schedules, cost-estimate workbook), it runs 11 rules across
+Given a DPR pack (main report PDF, technical schedules, cost-estimate workbook), it runs 12 rules across
 five families and emits one report:
 
 | Family | Rules | What they check |
@@ -36,15 +36,23 @@ Input paths are configured in the `INPUTS` block at the top of `engine.py`.
 
 ## Result on the NH-753B sample package
 
-11 rules evaluated, 9 fired, 2 passed cleanly — **12 observations (9 Critical, 2 Major, 1 Minor)**.
+12 rules evaluated, 10 fired, 2 passed cleanly — **13 observations (6 Critical, 6 Major, 1 Minor)**.
 
-Two of those are the money findings that a checklist-style validator misses:
+The strongest findings are the ones a checklist-style validator misses, because they are about
+whether the estimate can be traced at all rather than whether a number passes a threshold:
 
-- **EST-004** — recap line 9A states ₹54.22 crore for major bridges while the `Major Bridge`
-  sub-estimate totals ₹18.49 crore. Line 9B states ₹51.27 crore against a ₹16.00 crore total.
-  A ₹35.73 crore gap with nothing behind it.
+- **EST-004** — recap line 9A states ₹54.22 crore for major bridges, and that figure traces
+  correctly to `Bridge!K39`. But the sheet actually named `Major Bridge` totals ₹18.49 crore and
+  lists five bridges on chainages 15,428–77,200 m — outside the project's own 116,670–172,900 m
+  extent. The recap and the sub-estimate price different structures. Same pattern on line 9B.
 - **EST-003** — the utility-shifting line is typed as `=500000000/1.18` (₹42.37 crore) while the
-  `UTILITY` sheet that itemises the same work totals ₹10.00 crore.
+  `UTILITY` sheet that should itemise it totals ₹10.00 crore and prices only electrical utilities.
+  Reported as *detail does not reconcile*, not as over-provision: the DPR itself states the same
+  ₹42.37 crore on page 51 and lists utilities the worksheet never prices.
+- **STD-002** — 35 TCS rows describe *"widening the existing 4-lane carriageway to 6-lane"* on a
+  project that is 2-lane to 4-lane, across 22,666 m of the priced carriageway.
+- **EST-001** — 912 cells display `#REF!` across 33 sheets (386 are formulas containing a broken
+  reference; the rest inherit it). Both numbers are reported because both are real measurements.
 
 ## Documents
 
@@ -52,7 +60,7 @@ Two of those are the money findings that a checklist-style validator misses:
 |---|---|
 | `docs/01-concept-note.md` | The problem, why a chatbot fails here, the approach, the findings |
 | `docs/02-technical-documentation.md` | Architecture, full rule catalogue, provenance schema, how to add a rule |
-| `docs/03-sample-outputs.md` | All 12 observations with their evidence rows |
+| `docs/03-sample-outputs.md` | All 13 observations with their evidence rows |
 | `docs/04-scoring-alignment.md` | Evidence mapped to the four scoring heads |
 | `out/report.md` | The generated report |
 | `out/observations.json` | The same findings, machine-readable |
