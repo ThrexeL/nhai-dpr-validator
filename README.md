@@ -89,3 +89,9 @@ other rather than comparing one number against a threshold:
 The 680 MB NH-753B sample dataset is **not** in this repository — it is NHAI hackathon material and
 stays external, as the hackathon terms require. Every finding cites a cell or page a reviewer can check
 against the copy NHAI already holds.
+
+## Demo walkthrough
+
+`dist/demo-nhai-dpr-validator.mp4` — 3:10, 1080p, 8 narrated slides. Every number and citation drawn
+on screen is read from `out/observations.json` at render time; nothing is typed by hand.
+Regenerate with `python work/video/make_video.py` (needs `edge-tts` and `ffmpeg` on PATH).
