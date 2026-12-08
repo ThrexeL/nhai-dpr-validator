@@ -2,7 +2,7 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-08T20:09:21+05:30  
+**Generated:** 2026-12-08T20:18:23+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
 **Result:** 12 observations — 9 critical, 2 major, 1 minor, 0 advisory
 

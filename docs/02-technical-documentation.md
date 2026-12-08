@@ -4,7 +4,7 @@
 
 
 
-**Source module:** `dpr_validator/engine.py` (1,077 lines, 51,657 bytes / 50.4 KB)  
+**Source module:** `dpr_validator/engine.py` (1,263 lines, 51,657 bytes / 61.7 KB)  
 **Validation method:** Deterministic rule engine; no LLM at validation time  
 **Sample package evaluated:** NH-753B (GJ/MH Border–Sagbara–Dediapada–Netrang, 2-lane to 4-lane, HAM, Design Ch. 116+670 to 172+900, 56.230 km)  
 **Verification status:** Documented directly from `engine.py`, `out/observations.json`, `out/report.md`, `FINDINGS-STATE.md`, and direct inspection of the three parsed NH-753B source files as of 2026-12-08. Independent domain review (`mason-domain-review.md`) and independent arithmetic re-derivation (`rivet-verification.md`) had not yet been written at the time this document was compiled and remain required before final submission sign-off.
@@ -241,7 +241,7 @@ python dpr_validator/engine.py --only EST-003
 
 ### Submission Package Footprint (25 MB Limit)
 
-The complete prototype source (`engine.py`: 50.4 KB), generated sample outputs (`observations.json`: 21.8 KB; `report.md`: 15.8 KB), and all four submission documents total well under 1 MB, keeping the registration `.zip` archive comfortably inside NHAI's 25 MB cap. The 680.69 MB raw NH-753B dataset (dominated by `NH 753B - Plan & Profile.pdf` at 355.75 MB and `Netrang Road Furniture Drawing.pdf` at 280.37 MB) is kept outside the archive and referenced via an external hosted link.
+The complete prototype source (`engine.py`: 61.7 KB), generated sample outputs (`observations.json`: 26.6 KB; `report.md`: 19.7 KB), and all four submission documents total well under 1 MB, keeping the registration `.zip` archive comfortably inside NHAI's 25 MB cap. The 680.69 MB raw NH-753B dataset (dominated by `NH 753B - Plan & Profile.pdf` at 355.75 MB and `Netrang Road Furniture Drawing.pdf` at 280.37 MB) is kept outside the archive and referenced via an external hosted link.
 
 ---
 
