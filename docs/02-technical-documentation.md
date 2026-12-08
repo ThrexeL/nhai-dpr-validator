@@ -1,10 +1,10 @@
-# Technical Documentation: `dpr-validator` (v0.4.0)
+# Technical Documentation: `dpr-validator` (v0.5.0)
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.4.0.** 12 rules evaluated, 10 fired, 2 passed cleanly, **13 observations** (6 Critical, 6 Major, 1 Minor, 0 Advisory). Mason's domain review and Rivet's independent re-derivation are folded in; four findings were narrowed and one refuted after review.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 17 rules evaluated, 15 fired, 2 passed cleanly, **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
-**Source module:** `dpr_validator/engine.py` (1,513 lines, 78,390 bytes / 76.6 KB)  
+**Source module:** `dpr_validator/engine.py` (1,960 lines, 104,730 bytes / 102.3 KB)  
 **Validation method:** Deterministic rule engine; no LLM at validation time  
 **Sample package evaluated:** NH-753B (GJ/MH Border–Sagbara–Dediapada–Netrang, 2-lane to 4-lane, HAM, Design Ch. 116+670 to 172+900, 56.230 km)  
 **Verification status:** Documented directly from `engine.py`, `out/observations.json`, `out/report.md`, `FINDINGS-STATE.md`, and direct inspection of the three parsed NH-753B source files as of 2026-12-08. Independent domain review (`mason-domain-review.md`) and independent arithmetic re-derivation (`rivet-verification.md`) had not yet been written at the time this document was compiled and remain required before final submission sign-off.
@@ -64,12 +64,20 @@
 
 ---
 
-## 2. Inputs Parsed in v0.4.0
+## 2. Inputs Parsed in v0.5.0
 
-The NH-753B dataset contains 15 extracted files totaling 680.69 MB (713,753,252 bytes). Version 0.4.0 reads the four files the estimate and scope actually reconcile against:
+The NH-753B dataset contains 15 extracted files totaling 680.69 MB (713,753,252 bytes). Version 0.5.0 reads six files: the estimate workbook, the draft DPR, and the four documents the crust design and scope actually rest on (Schedule B, Schedule D, the issued TCS schedule, and the Pavement Design Report).
 
 | Relative Path under `DPR_DATA` | Size (bytes) | Scope | SHA-256 (verified 2026-12-08) |
 |---|---:|---|---|
+| `Reports\NH 753B Draft DPR (Main Report)-R1.pdf` | 5,865,191 | 77 pages (scans pages 1–20 for declared chainage extent) | `27060f47d665971366e165a587b991b178bd1ab2ca0697b7a678ade649e3796a` |
+| `PATSC Documents\Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 2,545,484 | 74 worksheets (formula + cached-value views) | `af1d662d68baf03a233fab545f80c8f957f764bc9eb588ea5d32e26440ba8e70` |
+| `Technical Schedules (PDF Files)\Schedule D (NH-753B).pdf` | 272,469 | 12 pages (scans pages 1–4 for IRC manual definitions) | `516cd72d5cc63a708b1183e7ba4aa521e1b46a467f15a9649450e6c2a6eb9d5b` |
+| `Technical Schedules (PDF Files)\Schedule B (NH-753B).pdf` | 1,564,801 | 61 pages (cl.5.2.3 / 5.3.1 contractual crust minimums, p.25) | `9b9ebfcc3cfddf917316f2dcae3c1122d53581c2b7ccd16fbebca32c37d2923e` |
+| `Typical Cross Sections\TCS Schedule NH-753B (02-09-2026).pdf` | 160,548 | 5 pages, 53 priced segments (issued schedule of record) | `61e66bb18f806779f4187b7c141c7b84c7fffe92d6f0e62943a5efe1ee1ee607` |
+| `Reports\NH 753B - Pavement Design Report.pdf` | 6,962,486 | 133 pages (Tables 9-1..9-4, §6.1 trial pits, drawing title blocks) | `96aa362d8cf880e7e2d83389fade26f37666c67cf5b3b18b210be966d269709b` |
+
+---|---:|---|---|
 | `Reports\NH 753B Draft DPR (Main Report)-R1.pdf` | 5,865,191 | 77 pages (scans pages 1–20 for declared chainage extent) | `27060f47d665971366e165a587b991b178bd1ab2ca0697b7a678ade649e3796a` |
 | `PATSC Documents\Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 2,545,484 | 74 worksheets (formula + cached-value views) | `af1d662d68baf03a233fab545f80c8f957f764bc9eb588ea5d32e26440ba8e70` |
 | `Technical Schedules (PDF Files)\Schedule D (NH-753B).pdf` | 272,469 | 12 pages (scans pages 1–4 for IRC manual definitions) | `516cd72d5cc63a708b1183e7ba4aa521e1b46a467f15a9649450e6c2a6eb9d5b` |
@@ -78,7 +86,7 @@ The NH-753B dataset contains 15 extracted files totaling 680.69 MB (713,753,252 
 
 ## 3. Rule Catalogue
 
-Version 0.4.0 implements **12 rules** across five families (`EST`, `CHN`, `STR`, `NUM`, `STD`).
+Version 0.5.0 implements **17 rules** across six families (`EST`, `CHN`, `STR`, `NUM`, `STD`, `PAV`).
 
 ### Summary Table
 
@@ -96,6 +104,11 @@ Version 0.4.0 implements **12 rules** across five families (`EST`, `CHN`, `STR`,
 | `NUM-001` | Sub-estimate numbering does not identify a package | Critical | Top 14 rows of all 74 sheets matching `Sub Estimate No.` | 16 | 1 |
 | `STD-001` | Schedule D — the defined 'Manual' is the two-laning manual | Major | `Schedule D` pages 1–4 | 2 | 1 |
 | `STD-002` | TCS schedule text describes a lane configuration the project does not build | Major | `TCS Schedule` descriptions vs DPR Table 2-2 | 53 | 1 |
+| `PAV-001` | Design crust is thinner than the contract's stated minimum | Critical / Major | Schedule B cl.5.3.1 vs Pavement Report Tables 9-1/9-2 | 6 | 2 |
+| `PAV-002` | Service road is designed flexible where the contract mandates rigid | Major | Schedule B cl.5.2.3 vs Pavement Report Table 9-3 | 1 | 1 |
+| `PAV-003` | Trial pits are reported outside the project's own extent | Major | Pavement Report §6.1 vs DPR declared extent and Table 6-1 | 1 | 1 |
+| `PAV-004` | Drawing title block belongs to a different project | Major | Pavement Report drawing title blocks vs DPR declared extent | 1 | 1 |
+| `PAV-005` | One layer thickness is stated two ways inside the same report | Major | Pavement Report text, whole-document scan | 2 | 1 |
 
 ### Rule-by-Rule Specification
 
@@ -110,6 +123,12 @@ Version 0.4.0 implements **12 rules** across five families (`EST`, `CHN`, `STR`,
 - **`STR-002` (Deck area with no priced amount):** Reads `Slab Area` and `Amount` in `Major Bridge` for all numbered rows before the `Total` row. Where a row has a positive slab area and a blank or zero amount, the engine also reads every status-style cell in that row (retained / new construction / reconstruction / widening) and reports any row that carries contradictory statuses. It then states that the sheet's totals mix a smaller structure count with a larger area, so any unit rate derived from them is computed on inconsistent denominators — without asserting that the project total omits the cost, which the workbook alone cannot establish.
 - **`NUM-001` (Sub-estimate numbering collisions):** Scans rows 1–14 of every worksheet for headers matching `Sub-Estimate No. <id> : <description>`. Groups declarations by number; fires as Critical whenever the same numeric ID maps to more than one distinct description across more than one sheet. Lists all colliding IDs in the statement and up to 6 collision entries in the evidence array.
 - **`STD-001` (Schedule D governing manual contradiction):** Scans pages 1–4 of `Schedule D (NH-753B).pdf` for `IRC:SP:73-2018` and `IRC:SP:84-2019`. Fires as Major when both manuals appear on different pages, citing the exact page numbers for the operative definition (`page 1, definitions clause`) and the Annexure (`page 2, Annexure`).
+
+- **`PAV-001` (Design crust below the contractual minimum):** Parses the crust table in Schedule B cl.5.3.1 (`page 25`) — the layers and thicknesses the concessionaire "shall in no case be less than" — and the crust the Pavement Design Report actually proposes in Table 9-1 (flexible main carriageway) and Table 9-2 (rigid main carriageway). Compares layer by layer, in millimetres, and reports only where the design is thinner. On NH-753B it fires twice: BC **40 mm designed vs 50 mm required** (Critical), and rigid-section GSB **200 mm vs 300 mm** (Major). The rule is deliberately one-directional — a design thicker than the minimum is not a defect — and cites both documents on the same evidence row so a reviewer sees requirement and design side by side.
+- **`PAV-002` (Pavement type contrary to the contract):** Reads Schedule B cl.5.2.3, which states unconditionally that "the pavement for service road/slip roads **shall be rigid** pavement", then reads the service-road crust the Pavement Report proposes in Table 9-3. Fires when the proposed section is flexible. The finding also records that the same report's Table 9-4 does give a rigid service-road option, so the report carries both answers while only the flexible one reaches the priced quantities — which is why this reads as an unfinished choice rather than a considered deviation.
+- **`PAV-003` (Investigation outside the project extent):** Extracts the chainage range the Pavement Report states for its trial-pit investigation (§6.1) and tests it against the project extent parsed from the Draft DPR. Fires when the two ranges do not intersect at all. On NH-753B the report says **180+000 to 265+500** against a project extent of **116+670 to 172+900**, and its own Table 6-1 lists a third range (124+000 to 174+900) — three extents in one chapter. The rule reports the intersection test only; it does not assert the pits were not dug.
+- **`PAV-004` (Drawing belongs to another project):** Scans every page of the Pavement Report for a drawing title block matching `Preparation of DPR for Widening of ... Section`, and extracts the project name, chainage, PIU and date. Fires when the block names a project other than the one the report is issued for. On NH-753B, page 131 carries a title block for **Pipli–Bhavnagar** six-laning (km 136/025–169/328), PIU Bhavnagar, dated 10-09-2026, inside a report for NH-753B.
+- **`PAV-005` (Same value stated two ways):** Scans the whole Pavement Report for sentences of the form "the adopted Pavement thickness for *layer* layer is *N* mm" and groups them by layer. Fires when one layer is given different adopted values at different points. On NH-753B it finds **PQC 300 mm (page 51) and PQC 230 mm (page 80)**, both introduced with identical wording, so neither reads as a draft edit.
 
 ---
 
@@ -153,7 +172,7 @@ class RuleResult:
   "generated_at": "ISO-8601 timestamp with local timezone",
   "engine": {
     "name": "dpr-validator",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "method": "deterministic rule engine; no LLM at validation time"
   },
   "project": {
@@ -244,18 +263,18 @@ python dpr_validator/engine.py --only EST-003
 
 ### Submission Package Footprint (25 MB Limit)
 
-The complete prototype source (`engine.py`: 76.6 KB), generated sample outputs (`observations.json`: 34.0 KB; `report.md`: 25.9 KB), and all four submission documents total well under 1 MB, keeping the registration `.zip` archive comfortably inside NHAI's 25 MB cap. The 680.69 MB raw NH-753B dataset (dominated by `NH 753B - Plan & Profile.pdf` at 355.75 MB and `Netrang Road Furniture Drawing.pdf` at 280.37 MB) is kept outside the archive and referenced via an external hosted link.
+The complete prototype source (`engine.py`: 102.3 KB), generated sample outputs (`observations.json`: 47.6 KB; `report.md`: 36.4 KB), and all four submission documents total well under 1 MB, keeping the registration `.zip` archive comfortably inside NHAI's 25 MB cap. The 680.69 MB raw NH-753B dataset (dominated by `NH 753B - Plan & Profile.pdf` at 355.75 MB and `Netrang Road Furniture Drawing.pdf` at 280.37 MB) is kept outside the archive and referenced via an external hosted link.
 
 ---
 
 ## 7. Known Limitations (Stated Plainly)
 
-1. **Partial package coverage (4 of 15 files):** v0.4.0 parses `NH 753B Draft DPR (Main Report)-R1.pdf`, `Cost Estimate - Road works (R4) (15.09.2026).xlsx`, and `Schedule D (NH-753B).pdf`. It does not yet inspect Schedules A, B, or C, `NH 753B - Pavement Design Report.pdf`, `NH 753B Traffic Survey Report.pdf`, `Curve Reports NH-753B.xlsx`, `PATSC PPT (NH-753B) Netrang-Sagbara (R02).pptx`, `NH-753B Alignment R11.kmz`, `NH 753B TCS -02-09-2026.pdf`, `TCS Schedule NH-753B (02-09-2026).pdf`, or the two large drawing PDFs.
-2. **No highway engineering design calculations yet:** All 10 current rules verify cross-document arithmetic, formula integrity, chainage datum alignment, register counts, numbering keys, and contractual manual citations. Domain-specific checks (IRC:37 pavement crust adequacy against CBR/MSA, IRC:SP:84 geometric widths, cross-drainage catchment spacing) are not yet implemented.
+1. **Partial package coverage (6 of 15 files):** v0.5.0 parses `NH 753B Draft DPR (Main Report)-R1.pdf`, `Cost Estimate - Road works (R4) (15.09.2026).xlsx`, `Schedule D (NH-753B).pdf`, `Schedule B (NH-753B).pdf`, `TCS Schedule NH-753B (02-09-2026).pdf` and `NH 753B - Pavement Design Report.pdf`. It does not yet inspect Schedule A, Schedule C, `NH 753B Traffic Survey Report.pdf`, `Curve Reports NH-753B.xlsx`, `PATSC PPT (NH-753B) Netrang-Sagbara (R02).pptx`, `NH-753B Alignment R11.kmz`, the TCS drawings PDF, or the two large drawing PDFs (355 MB and 280 MB). Those four unread documents are where the traffic-versus-design and geometric checks would come from, so their absence is the main coverage gap.
+2. **No free-standing design calculations:** The five `PAV` rules compare a proposed design against a stated contractual requirement or against another document — they do not compute an independent design. The engine checks that the BC thickness matches Schedule B's floor; it does not run an IRC:37 analysis to decide what the thickness should have been from the design traffic and CBR. The same applies to IRC:SP:84 geometric widths and cross-drainage catchment spacing, which are not implemented. This is a deliberate boundary: a comparison can always be re-checked by opening two pages, whereas an independent design calculation would need its own validation before a reviewer should trust it.
 3. **Cached values are not recalculated:** `openpyxl` reads cached formula outputs saved by Excel (`data_only=True`) and raw formula strings (`data_only=False`). It does not run an Excel recalculation engine; therefore, a cell with a valid formula syntax but a stale cached numeric value will not be re-evaluated unless an error token (`#REF!`, etc.) is present.
 4. **Heuristic sheet/column extraction:** Extractors in `Facts` rely on expected sheet names (`RECAP (HAM)`, `TCS Schedule`, `Lane Configuration`, `Summary Str.`, `Bridge`, `UTILITY`, `Major Bridge`, `Minor Bridge`) and regex header matching. Consultant workbooks using materially different layouts will require adapter rules or a standardized NHAI workbook schema.
 5. **Hardcoded project metadata in runner:** `run()` currently embeds the NH-753B project title string and relative paths (`ESTIMATE`, `DPR_REPORT`, `SCHEDULE_D`) as module-level defaults; generalizing to arbitrary DPR folders requires auto-discovery or a manifest file.
 6. **Definition scope of `EST-001`:** `EST-001` counts cells whose formula string contains an Excel error literal (`#REF!`, etc.) — 386 cells across 26 sheets. As recorded in `FINDINGS-STATE.md`, broader definitions of broken formulas yield different counts (1,321 across 36 sheets in an earlier scan) and are not interchangeable with the 386 metric.
 7. **Tax basis in `EST-003`:** `EST-003` compares `RECAP (HAM)` cell `C28` (`=500000000/1.18 = ₹42.37 crore`, a pre-tax base) against `UTILITY` F77 (`₹100,000,000`, the itemised pre-tax total rounded to "Say :"). Both are pre-tax, so the ₹32.37 crore gap needs no further adjustment. The GST treatment of the ₹500,000,000 head-line figure itself is a separate question for the reviewing officer.
 8. **Evidence list truncation in `NUM-001` and `EST-001`:** Both rules cap the JSON `evidence` array to the first 6 detail items (`[:6]`) for readability, while reporting all affected items/counts in the observation statement.
-9. **Single-project testing & pending verification:** The prototype has been run only on NH-753B. Runtime benchmarks, multi-project false-positive rates, Mason's highway-domain verdict (`mason-domain-review.md`), and Rivet's independent re-derivation (`rivet-verification.md`) are not yet complete as of this document's timestamp.
+9. **Single-project testing:** The prototype has been run only on NH-753B. Runtime benchmarks and multi-project false-positive rates are not yet measured — the honest statement is that 17 rules validated against one package is evidence the method works, not evidence that it generalises. Three independent reviews have been conducted (`mason-domain-review.md`, `rivet-verification.md`, `lens-cross-document.md`) and between them corrected four overstated findings, refuted one outright and corrected two figures; those corrections are folded in above.

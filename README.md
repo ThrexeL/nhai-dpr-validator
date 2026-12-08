@@ -8,8 +8,8 @@ produce the same findings, which is what makes an observation usable as a scruti
 
 ## What it does
 
-Given a DPR pack (main report PDF, technical schedules, cost-estimate workbook), it runs 12 rules across
-five families and emits one report:
+Given a DPR pack (main report PDF, technical schedules, design reports, cost-estimate workbook), it runs
+17 rules across six families and emits one report:
 
 | Family | Rules | What they check |
 |---|---|---|
@@ -17,7 +17,8 @@ five families and emits one report:
 | `CHN` | CHN-001 … CHN-003 | Chainage datum alignment, TCS schedule continuity, superseded schedules |
 | `STR` | STR-001, STR-002 | Structure registers disagreeing on counts, structures priced at zero |
 | `NUM` | NUM-001 | Sub-estimate numbering that does not identify a package |
-| `STD` | STD-001 | Contract schedules defining their own governing manual inconsistently |
+| `STD` | STD-001, STD-002 | Contract schedules defining their own governing manual inconsistently; schedules describing a scope the project does not build |
+| `PAV` | PAV-001 … PAV-005 | Design crust below the contract's stated minimum; pavement type contrary to the contract; investigations outside the project extent; drawings borrowed from another project |
 
 Every observation carries `document + locator + extracted value + reference`, a severity, a recommended
 action, and a `machine-generated · requires officer review` status.
@@ -36,10 +37,11 @@ Input paths are configured in the `INPUTS` block at the top of `engine.py`.
 
 ## Result on the NH-753B sample package
 
-12 rules evaluated, 10 fired, 2 passed cleanly — **13 observations (6 Critical, 6 Major, 1 Minor)**.
+17 rules evaluated, 15 fired, 2 passed cleanly — **19 observations (7 Critical, 11 Major, 1 Minor)**.
 
-The strongest findings are the ones a checklist-style validator misses, because they are about
-whether the estimate can be traced at all rather than whether a number passes a threshold:
+The strongest findings are the ones a checklist-style validator misses — some because they are about
+whether the estimate can be traced at all, and some because they compare two documents against each
+other rather than comparing one number against a threshold:
 
 - **EST-004** — recap line 9A states ₹54.22 crore for major bridges, and that figure traces
   correctly to `Bridge!K39`. But the sheet actually named `Major Bridge` totals ₹18.49 crore and
@@ -51,6 +53,11 @@ whether the estimate can be traced at all rather than whether a number passes a 
   ₹42.37 crore on page 51 and lists utilities the worksheet never prices.
 - **STD-002** — 35 TCS rows describe *"widening the existing 4-lane carriageway to 6-lane"* on a
   project that is 2-lane to 4-lane, across 22,666 m of the priced carriageway.
+- **PAV-001** — Schedule B cl.5.3.1 says layer thicknesses "shall in no case be less than" BC 50 mm;
+  the Pavement Design Report's Table 9-1 designs 40 mm. Rigid sections get a 200 mm GSB against a
+  300 mm contractual floor. The contract closes the argument the design opens.
+- **PAV-004** — page 131 of the pavement report is a reinforcement drawing whose title block reads
+  "Preparation of DPR for Widening of Pipli–Bhavnagar-Section", PIU Bhavnagar, inside an NH-753B report.
 - **EST-001** — 912 cells display `#REF!` across 33 sheets (386 are formulas containing a broken
   reference; the rest inherit it). Both numbers are reported because both are real measurements.
 
@@ -60,7 +67,7 @@ whether the estimate can be traced at all rather than whether a number passes a 
 |---|---|
 | `docs/01-concept-note.md` | The problem, why a chatbot fails here, the approach, the findings |
 | `docs/02-technical-documentation.md` | Architecture, full rule catalogue, provenance schema, how to add a rule |
-| `docs/03-sample-outputs.md` | All 13 observations with their evidence rows |
+| `docs/03-sample-outputs.md` | All 19 observations with their evidence rows |
 | `docs/04-scoring-alignment.md` | Evidence mapped to the four scoring heads |
 | `out/report.md` | The generated report |
 | `out/observations.json` | The same findings, machine-readable |

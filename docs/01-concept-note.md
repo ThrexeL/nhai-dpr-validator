@@ -1,10 +1,10 @@
 # Concept Note: Deterministic DPR Validation Engine
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.4.0.** 12 rules evaluated, 10 fired, 2 passed cleanly, **13 observations** (6 Critical, 6 Major, 1 Minor, 0 Advisory). Both specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, and Rivet's independent re-derivation refuted one outright and corrected two figures.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 17 rules evaluated, 15 fired, 2 passed cleanly, **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
-**Event:** NHAI Hackathon 8.0 (Solo Entry) · **Prototype:** `dpr-validator` v0.4.0 (`dpr_validator/engine.py`)  
+**Event:** NHAI Hackathon 8.0 (Solo Entry) · **Prototype:** `dpr-validator` v0.5.0 (`dpr_validator/engine.py`)  
 **Sample Evaluated:** Upgradation of Existing 2-Lane to 4-Lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B (Design Ch. 116+670 to 172+900, 56.230 km, HAM, Gujarat)  
 **Verification Status (2026-12-08):** Outputs regenerated from the raw NH-753B source files. Independent highway-domain review (`mason-domain-review.md`) and independent arithmetic re-derivation without access to the engine source (`rivet-verification.md`) are both folded in, and every finding they narrowed or refuted has been corrected in the engine and in the numbers below.
 
@@ -30,12 +30,12 @@ The hackathon notice prioritizes **reliability, explainability, and practical ut
 
 1. **Dual-view ingestion:** Loads the Excel workbook in both `data_only=False` (live formulas) and `data_only=True` (cached values) modes, reads PDFs by page, and records byte lengths and SHA-256 hashes of all inputs.
 2. **Shared fact extraction (`Facts`):** Extracts declared DPR extent, TCS segments, competing length claims, sub-estimate headers, recap lines, and structure registers once per run.
-3. **Rule execution (`RULES`):** Evaluates 12 named checks (`EST-*`, `CHN-*`, `STR-*`, `NUM-*`, `STD-*`) with isolated error handling.
+3. **Rule execution (`RULES`):** Evaluates 17 named checks (`EST-*`, `CHN-*`, `STR-*`, `NUM-*`, `STD-*`, `PAV-*`) with isolated error handling.
 4. **Provenance-bound reporting:** Emits identical `observations.json` and `report.md` on identical inputs. Every finding binds rule ID, source filename, exact locator, extracted value, reference value, and `status: machine-generated · requires officer review`.
 
-## 4. Evidence on NH-753B: 12 Rules Checked, 13 Observations
+## 4. Evidence on NH-753B: 17 Rules Checked, 19 Observations
 
-Against three core NH-753B files (`NH 753B Draft DPR (Main Report)-R1.pdf`, `Cost Estimate - Road works (R4) (15.09.2026).xlsx`, `Schedule D (NH-753B).pdf`), **two rules passed cleanly** (`CHN-002`: the workbook TCS sheet's 53 segments are continuous with 0 gaps and 0 length mismatches; `EST-002`: every recap line traces to a figure present in the workbook) and **10 rules fired 13 observations** (6 Critical, 6 Major, 1 Minor). Note that `EST-002` passing is not a contradiction of `EST-004`: the recap's figures all exist somewhere in the workbook, but two of them live in a consolidated register that prices entirely different structures from the sheet carrying the sub-estimate's name.
+Against six NH-753B files (`NH 753B Draft DPR (Main Report)-R1.pdf`, `Cost Estimate - Road works (R4) (15.09.2026).xlsx`, `Schedule B (NH-753B).pdf`, `Schedule D (NH-753B).pdf`, `TCS Schedule NH-753B (02-09-2026).pdf`, `NH 753B - Pavement Design Report.pdf`), **two rules passed cleanly** (`CHN-002`: the workbook TCS sheet's 53 segments are continuous with 0 gaps and 0 length mismatches; `EST-002`: every recap line traces to a figure present in the workbook) and **15 rules fired 19 observations** (7 Critical, 11 Major, 1 Minor). Note that `EST-002` passing is not a contradiction of `EST-004`: the recap's figures all exist somewhere in the workbook, but two of them live in a consolidated register that prices entirely different structures from the sheet carrying the sub-estimate's name.
 
 | Rule | Sev. | Finding on NH-753B | Source locator |
 |---|---|---|---|
@@ -52,6 +52,12 @@ Against three core NH-753B files (`NH 753B Draft DPR (Main Report)-R1.pdf`, `Cos
 | `STD-002` | Majo | TCS schedule describes 4-lane→6-lane widening on a 2-lane→4-lane project | xlsx `TCS Schedule` r.7–59; DPR p.11 Table 2-2 |
 | `STR-002` | Majo | 1 of 5 major bridges has deck area and blank Amount, with contradictory status cells | `Major Bridge` r.5–9 and total row |
 | `CHN-001` | Mino | Issued TCS PDF covers 56.23 km; a hidden workbook sheet covers 34.72 km under another code set | TCS Schedule PDF p.1–5; xlsx `TCS Schedule` r.7–59 |
+| `PAV-001` | Crit | Main-carriageway BC designed **40 mm** against Schedule B's "in no case less than" **50 mm** | `Schedule B` p.25 cl.5.3.1 vs Pavement Report p.88 Table 9-1 |
+| `PAV-001` | Majo | Rigid-section GSB designed **200 mm** against a contractual **300 mm** | `Schedule B` p.25 vs Pavement Report p.88 Table 9-2 |
+| `PAV-002` | Majo | Service-road pavement designed flexible where Schedule B says it "shall be rigid" | `Schedule B` p.25 cl.5.2.3 vs Pavement Report p.89 Table 9-3 |
+| `PAV-003` | Majo | Investigation stated at Ch. 180+000–265+500, outside the 116+670–172+900 project | Pavement Report p.23 §6.1 vs DPR p.9 |
+| `PAV-004` | Majo | Reinforcement drawing carries a title block for **Pipli–Bhavnagar**, PIU Bhavnagar | Pavement Report p.131 title block |
+| `PAV-005` | Majo | Adopted PQC thickness stated as **300 mm** and **230 mm** in the same report | Pavement Report p.51 vs p.80 |
 
 ### Worked Example (`EST-003`): a provision the detail never builds up to
 
@@ -67,4 +73,4 @@ In `Cost Estimate - Road works (R4) (15.09.2026).xlsx` and the DPR itself:
 
 As a pre-PATSC intake check, `dpr-validator` lets NHAI return broken workbooks (`EST-001`) and conflicting registers (`STR-001`, `NUM-001`) before engineering review begins, gives officers a citable scrutiny list, and logs passing checks (`EST-002`, `CHN-002`) for transparent coverage.
 
-**Limits stated plainly:** v0.4.0 parses 4 of 15 NH-753B files; Schedules A–C, pavement/traffic reports, curve reports, PATSC PPT, KMZ, and drawing PDFs are not yet parsed, and highway design calculations (IRC:37 crust adequacy, IRC:SP:84 widths) are not yet coded. Multi-project layout testing and runtime benchmarks are not yet measured. All code, docs, and outputs stay under 0.2 MB inside the 25 MB submission zip while the 680.69 MB sample dataset stays linked externally.
+**Limits stated plainly:** v0.5.0 parses 6 of 15 NH-753B files; Schedule A, Schedule C, the Traffic Survey Report, the Curve Reports workbook, the PATSC presentation, the alignment KMZ, the TCS drawings and the two large drawing PDFs (355 MB and 280 MB) are not parsed, which is why there is no traffic-versus-design or geometric check yet. The `PAV` rules compare a design against a stated requirement; they do not compute an independent design, so no IRC:37 crust derivation or IRC:SP:84 width derivation is claimed. Multi-project layout testing and runtime benchmarks are not yet measured — 17 rules validated on one package is evidence the method works, not that it generalises. All code, docs, and outputs stay well inside the 25 MB submission zip while the 680.69 MB sample dataset stays linked externally.

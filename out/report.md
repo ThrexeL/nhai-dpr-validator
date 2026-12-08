@@ -2,9 +2,9 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-08T21:01:05+05:30  
+**Generated:** 2026-12-08T21:18:25+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
-**Result:** 13 observations — 6 critical, 6 major, 1 minor, 0 advisory
+**Result:** 19 observations — 7 critical, 11 major, 1 minor, 0 advisory
 
 
 ## Rule coverage
@@ -23,6 +23,11 @@
 | NUM-001 | Sub-estimate numbering does not identify a package | 16 | 1 |
 | STD-001 | Schedule D — the defined 'Manual' is the two-laning manual | 2 | 1 |
 | STD-002 | TCS schedule text describes a lane configuration the project does not build | 53 | 1 |
+| PAV-001 | Design crust is thinner than the contract's stated minimum | 6 | 2 |
+| PAV-002 | Service road is designed flexible where the contract mandates rigid | 1 | 1 |
+| PAV-003 | Trial pits are reported outside the project's own extent | 1 | 1 |
+| PAV-004 | Drawing title block belongs to a different project | 1 | 1 |
+| PAV-005 | One layer thickness is stated two ways inside the same report | 2 | 1 |
 
 
 ## [Critical] EST-001 — 912 cells display #REF! across 33 sheets; 386 formulas contain a broken reference
@@ -96,6 +101,23 @@ Across the 48 sheets that declare a sub-estimate, 9 numbers are used for more th
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheets ABS Retaining., MES Retaining wall., Minor Bridge → No. 13 → Minor Bridge | Retaining Wall
 
 **Recommended action.** Assign one unique number per package and key the recap, the detail sheets and the BOQ to the same register.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Critical] PAV-001 — Main-carriageway BC is designed 40 mm against a contractual minimum of 50 mm
+
+Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. It is not an engineering preference: Schedule B forecloses the argument in advance.
+
+**Why it matters.** The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Getting this wrong is not a paperwork defect — it is the difference between a pavement designed for the traffic it must carry over the concession period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.
+
+**Evidence**
+
+- `Schedule B (NH-753B).pdf` · page 25, cl.5.3.1 table → BC minimum crust thickness 50 mm _[reference: contractual minimum ('shall in no case be less than')]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 88, Table 9-1 (Proposed Flexible Crust, Main Carriageway) → BC 40 mm _[reference: Schedule B minimum: BC 50 mm]_
+- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · TCS flexible sheets (e.g. sheet 2) → main-carriageway gross section carries the design crust, not the Schedule B minimum _[reference: the same thinner crust is drawn and priced]_
+
+**Recommended action.** Reconcile the design to the Schedule B minimum (or issue a formal deviation under Schedule D), and correct whichever of the design report, the TCS sheets and the priced quantities carries the non-compliant thickness.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
@@ -180,6 +202,88 @@ Recap line 16 (Sub Estimate No. 16 : Multi Lane Free Flow Tolling System (L) car
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'RECAP (HAM)' cell C19 → literal ₹150,000,000.00, no formula _[reference: a sub-estimate worksheet total]_
 
 **Recommended action.** Attach a build-up for this line, or replace it with a number linked to a worksheet that itemises it.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] PAV-001 — Rigid main-carriageway GSB is designed below the Schedule B minimum
+
+For the rigid main-carriageway sections, Schedule B cl.5.3.1 requires GSB 300 mm, PQC 300 mm 'as per TCS-13'. The Pavement Design Report's Table 9-2 proposes GSB 200 mm, PQC 300 mm. The GSB is the layer that differs: the design adopts the flexible section's 200 mm GSB beneath a rigid pavement the contract specifies at 300 mm.
+
+**Why it matters.** A rigid pavement's support layer is what the slab is designed against; a 100 mm shortfall in GSB changes the analysis the slab thickness rests on. The PQC thickness itself matches the contract, which makes the GSB the single point of departure — easy to miss on a drawing, and expensive to remedy after the sub-base is laid.
+
+**Evidence**
+
+- `Schedule B (NH-753B).pdf` · page 25, cl.5.3.1 rigid table → GSB 300 mm, PQC 300 mm _[reference: contractual minimum for TCS-13 rigid sections]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 88, Table 9-2 → GSB 200 mm, PQC 300 mm _[reference: design value]_
+
+**Recommended action.** Adopt the 300 mm GSB the contract specifies for rigid sections, or record a formal deviation with its design justification.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] PAV-002 — Service-road schedule designs a flexible pavement where Schedule B mandates rigid for service roads and slip roads
+
+Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does give a rigid service-road option, so the report itself contains both answers; only the flexible one reaches the priced quantities.
+
+**Why it matters.** Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.
+
+**Evidence**
+
+- `Schedule B (NH-753B).pdf` · page 25, cl.5.2.3 → 'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025' _[reference: mandatory, no clause allowing flexible]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 89, Table 9-3 → flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm _[reference: Table 9-4 in the same report also proposes a rigid service road]_
+- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-) → flexible connecting-road section drawn and priced _[reference: Schedule B requires rigid for service/slip roads]_
+
+**Recommended action.** Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] PAV-003 — Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent
+
+The Pavement Design Report states its existing-crust and subgrade investigation was 'measured along the project stretch from Ch. 180+000 to Ch. 265+500'. The project this report belongs to is 116+670 to 172+900 — a different 56.230 km. The report's own Table 6-1 then lists investigation chainages from 124+000 to 174+900, which is neither of those two ranges. Three different extents are therefore in play in one chapter, and the stated range does not intersect the project at all.
+
+**Why it matters.** The subgrade CBR governs the crust thickness, so the design's central input is attributed to ground the project does not cover. Either the sentence is a carry-over from another report or the investigation genuinely happened elsewhere; in both cases a reviewer cannot confirm the pavement was designed against this stretch's subgrade, and the design loses its evidential basis.
+
+**Evidence**
+
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 23, §6.1 (existing crust investigation) → 'from Ch. 180+000 to Ch. 265+500' _[reference: project extent 116+670 to 172+900]_
+- `Reports/NH 753B Draft DPR (Main Report)-R1.pdf` · page 9 → project extent 116+670 to 172+900 _[reference: the extent every other input is measured against]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 23/24, Table 6-1 'Existing Crust Thickness' → investigation chainages 124+000 to 174+900 (18 pits) _[reference: neither the stated §6.1 range nor the project extent]_
+
+**Recommended action.** Correct the stated investigation range, and confirm the subgrade CBR used in the design comes from pits inside the project extent.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] PAV-004 — Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one
+
+Page 131 of the Pavement Design Report is a 'Reinforcement Drawing of Rigid Pavement'. Its title block reads 'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328' and names the client's project implementation unit as 'PIU-Bhavnagar', dated 10-09-2026. This report is for NH-753B, GJ/MH Border–Sagbara–Dediapada–Netrang, a 2-lane-to-4-lane project at Ch. 116+670–172+900. A rigid-pavement reinforcement drawing for a different project on a different alignment is bound into it.
+
+**Why it matters.** The reinforcement drawing is the sheet a site engineer would build the rigid sections from. A title block naming another project and another PIU means whoever issued the report did not verify its contents against the works it describes — and it puts every other sheet in the same report under question, which matters because the same report is the sole evidence for the crust design.
+
+**Evidence**
+
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 131, title block → 'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328', PIU-Bhavnagar, 10-09-2026 _[reference: this report: NH-753B, Ch. 116+670 to 172+900]_
+- `Reports/NH 753B Draft DPR (Main Report)-R1.pdf` · page 9 → project extent 116+670 to 172+900 _[reference: the works this report is issued for]_
+
+**Recommended action.** Replace the sheet with the reinforcement drawing prepared for NH-753B, and check the remaining drawing sheets for the same carry-over.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Major] PAV-005 — The adopted PQC thickness is stated as 300 mm and 230 mm at different points in the same report
+
+The Pavement Design Report states its adopted PQC thickness twice, and the two statements disagree: page 51 says 300 mm; page 80 says 230 mm. Both sentences use identical wording — 'the adopted Pavement thickness for PQC layer is ... which is same as the Existing Rigid Pavement' — so neither is a draft edit; the report simply carries two adopted values.
+
+**Why it matters.** The PQC thickness is the single number the rigid pavement is costed and built against. Two adopted values in one report mean the schedule, the drawing and the estimate can each be traced to a different authority, and the discrepancy is invisible to anyone reading only the chapter they need.
+
+**Evidence**
+
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 51 → adopted PQC thickness 300 mm _[reference: the other statement of the same value]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 80 → adopted PQC thickness 230 mm _[reference: the other statement of the same value]_
+
+**Recommended action.** Fix a single adopted PQC thickness and correct the other statement and any drawing or quantity derived from it.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 

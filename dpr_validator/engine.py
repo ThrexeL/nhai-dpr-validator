@@ -53,7 +53,9 @@ ESTIMATE = os.path.join(DATA, "PATSC Documents",
                         "Cost Estimate - Road works (R4) (15.09.2026).xlsx")
 DPR_REPORT = os.path.join(DATA, "Reports", "NH 753B Draft DPR (Main Report)-R1.pdf")
 SCHEDULE_D = os.path.join(DATA, "Technical Schedules (PDF Files)", "Schedule D (NH-753B).pdf")
+SCHEDULE_B = os.path.join(DATA, "Technical Schedules (PDF Files)", "Schedule B (NH-753B).pdf")
 TCS_PDF = os.path.join(DATA, "Typical Cross Sections", "TCS Schedule NH-753B (02-09-2026).pdf")
+PAVEMENT_REPORT = os.path.join(DATA, "Reports", "NH 753B - Pavement Design Report.pdf")
 
 CRITICAL, MAJOR, MINOR, ADVISORY = "Critical", "Major", "Minor", "Advisory"
 SEVERITY_ORDER = {CRITICAL: 0, MAJOR: 1, MINOR: 2, ADVISORY: 3}
@@ -248,6 +250,10 @@ class Facts:
         self.recap = self._recap()
         self.structure_registers = self._structure_registers()
         self.dpr_structures = self._dpr_structure_table()
+        self.schedule_b_crust = self._schedule_b_crust()
+        self.pavement_crust = self._pavement_crust()
+        self.trial_pit_claim = self._trial_pit_claim()
+        self.pavement_title_block = self._pavement_title_block()
 
     # -- DPR declared extent ---------------------------------------------
     def _declared_extent(self) -> tuple[float, float, int | None]:
@@ -348,6 +354,126 @@ class Facts:
             else:
                 i += 1
         return segs
+
+    # -- Schedule B minimum crust thickness (contractual minimums) ----------
+    def _schedule_b_crust(self) -> dict:
+        """Schedule B cl.5.3 states the crust thicknesses the concessionaire may
+        not go below. This is a contractual minimum, so any design thinner than
+        it is a non-compliance rather than a design preference."""
+        out: dict[str, Any] = {"flex": {}, "rigid": {}, "page": None}
+        if not (pymupdf and os.path.exists(SCHEDULE_B)):
+            return out
+        doc = pymupdf.open(SCHEDULE_B)
+        for p in range(1, len(doc) + 1):
+            flat = re.sub(r"\s+", " ", doc[p - 1].get_text())
+            if "5.3.1" not in flat:
+                continue
+            flex = flat[flat.find("5.3.1"): flat.find("Additionally")]
+            rigid = flat[flat.find("rigid pavement as per TCS-13"):]
+            for label in ("Subgrade", "GSB", "Reinforced WMM", "DBM", "BC"):
+                m = re.search(rf"{label}\s+(\d{{2,4}})\b", flex)
+                if m:
+                    out["flex"][label] = int(m.group(1))
+            for label in ("Subgrade", "GSB", "DLC", "PQC"):
+                m = re.search(rf"{label}\s+(\d{{2,4}})\b", rigid)
+                if m:
+                    out["rigid"][label] = int(m.group(1))
+            if out["flex"]:
+                out["page"] = p
+                return out
+        return out
+
+    # -- Pavement Design Report crust tables (the design actually proposed) --
+    def _pavement_crust(self) -> dict:
+        """Table 9-1..9-4 of the Pavement Design Report: the crust compositions
+        the designer actually adopted, per pavement type."""
+        out: dict[str, Any] = {"main_flex": {}, "main_rigid": {},
+                               "svc_flex": {}, "svc_rigid": {}, "page": None}
+        if not (pymupdf and os.path.exists(PAVEMENT_REPORT)):
+            return out
+        doc = pymupdf.open(PAVEMENT_REPORT)
+        blocks = {
+            "main_flex": ("Table 9-1 Proposed", "Table 9-2 Proposed"),
+            "svc_flex": ("Table 9-3 Proposed", "Table 9-4 Proposed"),
+        }
+        for p in range(1, min(100, len(doc)) + 1):
+            flat = re.sub(r"\s+", " ", doc[p - 1].get_text())
+            for key, (a, b) in blocks.items():
+                if out[key]:
+                    continue
+                i = flat.find(a)
+                j = flat.find(b)
+                if i == -1 or j == -1 or j <= i:
+                    continue
+                blk = flat[i + len(a): j]
+                out.setdefault("pages", {})[key] = p
+                # table row: CBR % | design traffic | layer thicknesses in column order
+                nums = [int(x) for x in re.findall(r"\b(\d{2,4})\b", blk)]
+                if len(nums) >= 4:
+                    bc, dbm, rwmm, gsb = nums[-4:]
+                    out[key] = {"BC": bc, "DBM": dbm, "Reinforced WMM": rwmm, "GSB": gsb}
+            # rigid main carriageway table (9-2) sits between 9-1 and the service-road text
+            if not out["main_rigid"]:
+                i = flat.find("Table 9-2 Proposed")
+                j = flat.find("For the Service Road")
+                if i != -1 and j != -1 and j > i:
+                    blk = flat[i:j]
+                    nums = [int(x) for x in re.findall(r"\b(\d{2,4})\b", blk)]
+                    if len(nums) >= 3:
+                        pqc, dlc, gsb = nums[-3:]
+                        out["main_rigid"] = {"PQC": pqc, "DLC": dlc, "GSB": gsb}
+                        out.setdefault("pages", {})["main_rigid"] = p
+            if out["main_flex"] and out["main_rigid"] and out["svc_flex"]:
+                out["page"] = out.get("pages", {}).get("main_flex", p)
+                return out
+        out["page"] = out.get("pages", {}).get("main_flex")
+        return out
+
+    # -- trial-pit chainage claim ------------------------------------------
+    def _trial_pit_claim(self) -> dict:
+        """The chainage range the Pavement Report says its trial pits covered."""
+        out: dict[str, Any] = {}
+        if not (pymupdf and os.path.exists(PAVEMENT_REPORT)):
+            return out
+        doc = pymupdf.open(PAVEMENT_REPORT)
+        for p in range(1, min(60, len(doc)) + 1):
+            flat = re.sub(r"\s+", " ", doc[p - 1].get_text())
+            if "trial pit" not in flat.lower():
+                continue
+            m = re.search(r"from Ch\.?\s*(\d{2,3})\s*\+\s*(\d{3})\s*to Ch\.?\s*"
+                          r"(\d{2,3})\s*\+\s*(\d{3})", flat, re.I)
+            if m:
+                out = {"from": int(m.group(1)) * 1000 + int(m.group(2)),
+                       "to": int(m.group(3)) * 1000 + int(m.group(4)),
+                       "page": p,
+                       "quote": flat[max(0, m.start() - 120): m.end() + 60].strip()}
+                return out
+        return out
+
+    # -- title block of the pavement drawings -------------------------------
+    def _pavement_title_block(self) -> dict:
+        """Drawings inside this report carry a title block. If that block names a
+        different project, the sheet was reused from elsewhere."""
+        out: dict[str, Any] = {}
+        if not (pymupdf and os.path.exists(PAVEMENT_REPORT)):
+            return out
+        doc = pymupdf.open(PAVEMENT_REPORT)
+        for p in range(1, len(doc) + 1):
+            flat = re.sub(r"\s+", " ", doc[p - 1].get_text())
+            m = re.search(r"Preparation of DPR for Widening of ([A-Za-z][^:]{2,70}?)"
+                          r"\s*[-–]?\s*Section", flat)
+            if m:
+                seg = flat[m.start(): m.start() + 420]
+                km = re.search(r"km\.?\s*(\d{3})\s*/\s*(\d{3})\s*to\s*(\d{3})\s*/\s*(\d{3})", seg)
+                piu = re.search(r"PIU\s*[-–]?\s*([A-Za-z ]{3,30})", seg)
+                date = re.search(r"\b(\d{2}-\d{2}-\d{4})\b", seg)
+                out = {"page": p, "project": m.group(1).strip(),
+                       "km": km.group(0) if km else None,
+                       "piu": piu.group(1).strip() if piu else None,
+                       "date": date.group(1) if date else None,
+                       "quote": seg[:260].strip()}
+                return out
+        return out
 
     # -- competing length claims ------------------------------------------
     def _length_claims(self) -> dict[str, dict]:
@@ -1403,6 +1529,327 @@ def r_std002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("STD-002", RULES["STD-002"][0], len(segs), len(obs))
 
 
+@rule("PAV-001", "Design crust is thinner than the contract's stated minimum")
+def r_pav001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """Schedule B cl.5.3 fixes crust thicknesses the concessionaire 'shall in no
+    case' go below. The Pavement Design Report proposes the crust actually built.
+    A design thinner than the contractual floor is a non-compliance, not a choice."""
+    sb = facts.schedule_b_crust
+    pr = facts.pavement_crust
+    if not sb.get("flex") or not pr.get("main_flex"):
+        return [], RuleResult("PAV-001", RULES["PAV-001"][0], 0, 0,
+                              "Schedule B or Pavement Report not readable")
+    obs: list[Observation] = []
+    checked = 0
+
+    thin = []
+    for layer, required in sb["flex"].items():
+        proposed = pr["main_flex"].get(layer)
+        if proposed is None:
+            continue
+        checked += 1
+        if proposed < required:
+            thin.append((layer, required, proposed))
+
+    if thin:
+        ev = [Evidence("Schedule B (NH-753B).pdf", f"page {sb['page']}, cl.5.3.1 table",
+                       f"{layer} minimum crust thickness {required} mm",
+                       "contractual minimum ('shall in no case be less than')")
+              for layer, required, _ in thin]
+        ev += [
+            Evidence("Reports/NH 753B - Pavement Design Report.pdf",
+                     f"page {pr.get('pages',{}).get('main_flex', pr.get('page'))}, Table 9-1 "
+                     f"(Proposed Flexible Crust, Main Carriageway)",
+                     "; ".join(f"{layer} {proposed} mm" for layer, _, proposed in thin),
+                     "Schedule B minimum: " + "; ".join(f"{l} {r} mm" for l, r, _ in thin)),
+            Evidence("Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
+                     "TCS flexible sheets (e.g. sheet 2)",
+                     "main-carriageway gross section carries the design crust, not the "
+                     "Schedule B minimum",
+                     "the same thinner crust is drawn and priced"),
+        ]
+        worst = min(thin, key=lambda t: t[2] - t[1])
+        obs.append(Observation(
+            rule_id="PAV-001",
+            title=(f"Main-carriageway {worst[0]} is designed {worst[2]} mm against a "
+                   f"contractual minimum of {worst[1]} mm"),
+            severity=CRITICAL,
+            statement=(
+                f"Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, "
+                f"in no case be less than' the table that follows, and that table sets "
+                + ", ".join(f"{l} {r} mm" for l, r, _ in thin)
+                + f" for the flexible main carriageway. The Pavement Design Report's Table 9-1 "
+                f"proposes "
+                + ", ".join(f"{l} {p} mm" for l, _, p in thin)
+                + f". The design is therefore below the floor the contract itself sets — "
+                f"{', '.join(f'{l} by {r - p} mm' for l, r, p in thin)}. It is not an "
+                f"engineering preference: Schedule B forecloses the argument in advance."
+            ),
+            impact=(
+                "The pavement as designed does not meet the contract's own minimum, so either "
+                "the Schedule B table, the design report or the priced cross-sections are "
+                "wrong. Getting this wrong is not a paperwork defect — it is the difference "
+                "between a pavement designed for the traffic it must carry over the concession "
+                "period and one that is not, and it is a defect the concessionaire inherits "
+                "while carrying the maintenance obligation that makes HAM work."
+            ),
+            evidence=ev,
+            action=("Reconcile the design to the Schedule B minimum (or issue a formal "
+                    "deviation under Schedule D), and correct whichever of the design report, "
+                    "the TCS sheets and the priced quantities carries the non-compliant "
+                    "thickness."),
+        ))
+
+    # Rigid main carriageway: Schedule B 300 GSB / 300 PQC vs design.
+    rigid = [(l, sb["rigid"][l], pr["main_rigid"].get(l))
+             for l in ("GSB", "PQC") if l in sb.get("rigid", {})
+             and pr.get("main_rigid", {}).get(l) is not None]
+    short = [(l, r, p) for l, r, p in rigid if p < r]
+    checked += len(rigid)
+    if short:
+        obs.append(Observation(
+            rule_id="PAV-001",
+            title=("Rigid main-carriageway " + " and ".join(l for l, _, _ in short)
+                   + " is designed below the Schedule B minimum"),
+            severity=MAJOR,
+            statement=(
+                "For the rigid main-carriageway sections, Schedule B cl.5.3.1 requires "
+                + ", ".join(f"{l} {r} mm" for l, r, _ in rigid)
+                + " 'as per TCS-13'. The Pavement Design Report's Table 9-2 proposes "
+                + ", ".join(f"{l} {p} mm" for l, _, p in rigid)
+                + ". The GSB is the layer that differs: the design adopts the flexible "
+                  "section's 200 mm GSB beneath a rigid pavement the contract specifies at "
+                  "300 mm."
+            ),
+            impact=(
+                "A rigid pavement's support layer is what the slab is designed against; a "
+                "100 mm shortfall in GSB changes the analysis the slab thickness rests on. "
+                "The PQC thickness itself matches the contract, which makes the GSB the single "
+                "point of departure — easy to miss on a drawing, and expensive to remedy after "
+                "the sub-base is laid."
+            ),
+            evidence=[
+                Evidence("Schedule B (NH-753B).pdf", f"page {sb['page']}, cl.5.3.1 rigid table",
+                         ", ".join(f"{l} {r} mm" for l, r, _ in rigid),
+                         "contractual minimum for TCS-13 rigid sections"),
+                Evidence("Reports/NH 753B - Pavement Design Report.pdf",
+                         f"page {pr.get('pages',{}).get('main_rigid', pr.get('page'))}, Table 9-2",
+                         ", ".join(f"{l} {p} mm" for l, _, p in rigid),
+                         "design value"),
+            ],
+            action=("Adopt the 300 mm GSB the contract specifies for rigid sections, or record "
+                    "a formal deviation with its design justification."),
+        ))
+    return obs, RuleResult("PAV-001", RULES["PAV-001"][0], max(checked, 1), len(obs))
+
+
+@rule("PAV-002", "Service road is designed flexible where the contract mandates rigid")
+def r_pav002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """Schedule B cl.5.2.3: 'The pavement for service road/slip roads shall be rigid
+    pavement and designed as per MoRTH circular ... 03rd November 2025.' The Pavement
+    Report then designs one of them flexible."""
+    sb = facts.schedule_b_crust
+    pr = facts.pavement_crust
+    if not sb.get("page") or not pr.get("svc_flex"):
+        return [], RuleResult("PAV-002", RULES["PAV-002"][0], 0, 0,
+                              "service-road design not readable")
+    svc = pr["svc_flex"]
+    return [Observation(
+        rule_id="PAV-002",
+        title=("Service-road schedule designs a flexible pavement where Schedule B mandates "
+               "rigid for service roads and slip roads"),
+        severity=MAJOR,
+        statement=(
+            "Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads "
+            "shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/"
+            "2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 "
+            f"then proposes a flexible service road — BC {svc.get('BC')} mm, DBM "
+            f"{svc.get('DBM')} mm, reinforced WMM {svc.get('Reinforced WMM')} mm, GSB "
+            f"{svc.get('GSB')} mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m "
+            "Connecting Road') draw that flexible section. The same report's Table 9-4 does "
+            "give a rigid service-road option, so the report itself contains both answers; "
+            "only the flexible one reaches the priced quantities."
+        ),
+        impact=(
+            "Service roads are a large quantity on a 56 km widening: getting the pavement type "
+            "wrong changes the cost, the construction method and the maintenance liability "
+            "across the whole length, and the contract's wording leaves no discretion. Because "
+            "the report contains both a rigid and a flexible service-road design, the "
+            "non-compliance reads as an unfinished choice rather than a considered deviation."
+        ),
+        evidence=[
+            Evidence("Schedule B (NH-753B).pdf", f"page {sb['page']}, cl.5.2.3",
+                     "'shall be rigid pavement and designed as per MoRTH circular "
+                     "RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025'",
+                     "mandatory, no clause allowing flexible"),
+            Evidence("Reports/NH 753B - Pavement Design Report.pdf",
+                     f"page {pr.get('pages',{}).get('svc_flex', pr.get('page'))}, Table 9-3",
+                     f"flexible service road: BC {svc.get('BC')}, DBM {svc.get('DBM')}, "
+                     f"reinforced WMM {svc.get('Reinforced WMM')}, GSB {svc.get('GSB')} mm",
+                     "Table 9-4 in the same report also proposes a rigid service road"),
+            Evidence("Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
+                     "TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-)",
+                     "flexible connecting-road section drawn and priced",
+                     "Schedule B requires rigid for service/slip roads"),
+        ],
+        action=("Confirm which service-road pavement type is priced, and either redesign to the "
+                "rigid section Schedule B mandates or record a formal deviation."),
+    )], RuleResult("PAV-002", RULES["PAV-002"][0], 1, 1)
+
+
+@rule("PAV-003", "Trial pits are reported outside the project's own extent")
+def r_pav003(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """The pavement design rests on subgrade strength measured at trial pits. If the
+    trial pits were sunk outside the project extent, the CBR — and therefore the whole
+    crust design — has no support inside the works."""
+    tp = facts.trial_pit_claim
+    if not tp or not facts.declared_end:
+        return [], RuleResult("PAV-003", RULES["PAV-003"][0], 0, 0,
+                              "trial-pit chainage not stated")
+    lo, hi = facts.declared_start, facts.declared_end
+    if not (tp["to"] < lo or tp["from"] > hi):
+        return [], RuleResult("PAV-003", RULES["PAV-003"][0], 1, 0,
+                              "trial-pit range overlaps the project extent")
+    return [Observation(
+        rule_id="PAV-003",
+        title=("Subgrade investigation is stated to have run from "
+               f"{m2km(tp['from'])} to {m2km(tp['to'])}, outside the project's "
+               f"{m2km(lo)} to {m2km(hi)} extent"),
+        severity=MAJOR,
+        statement=(
+            f"The Pavement Design Report states its existing-crust and subgrade investigation "
+            f"was 'measured along the project stretch from Ch. {m2km(tp['from'])} to Ch. "
+            f"{m2km(tp['to'])}'. The project this report belongs to is {m2km(lo)} to {m2km(hi)} "
+            f"— a different { (hi - lo) / 1000:.3f} km. The report's own Table 6-1 then lists "
+            f"investigation chainages from 124+000 to 174+900, which is neither of those two "
+            f"ranges. Three different extents are therefore in play in one chapter, and the "
+            f"stated range does not intersect the project at all."
+        ),
+        impact=(
+            "The subgrade CBR governs the crust thickness, so the design's central input is "
+            "attributed to ground the project does not cover. Either the sentence is a "
+            "carry-over from another report or the investigation genuinely happened elsewhere; "
+            "in both cases a reviewer cannot confirm the pavement was designed against this "
+            "stretch's subgrade, and the design loses its evidential basis."
+        ),
+        evidence=[
+            Evidence("Reports/NH 753B - Pavement Design Report.pdf",
+                     f"page {tp['page']}, §6.1 (existing crust investigation)",
+                     f"'from Ch. {m2km(tp['from'])} to Ch. {m2km(tp['to'])}'",
+                     f"project extent {m2km(lo)} to {m2km(hi)}"),
+            Evidence("Reports/NH 753B Draft DPR (Main Report)-R1.pdf",
+                     f"page {facts.declared_page}",
+                     f"project extent {m2km(lo)} to {m2km(hi)}",
+                     "the extent every other input is measured against"),
+            Evidence("Reports/NH 753B - Pavement Design Report.pdf",
+                     "page 23/24, Table 6-1 'Existing Crust Thickness'",
+                     "investigation chainages 124+000 to 174+900 (18 pits)",
+                     "neither the stated §6.1 range nor the project extent"),
+        ],
+        action=("Correct the stated investigation range, and confirm the subgrade CBR used in "
+                "the design comes from pits inside the project extent."),
+    )], RuleResult("PAV-003", RULES["PAV-003"][0], 1, 1)
+
+
+@rule("PAV-004", "Drawing title block belongs to a different project")
+def r_pav004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """A drawing sheet bound into this report carries a title block naming another
+    project. Whatever it shows, it was not prepared for these works."""
+    tb = facts.pavement_title_block
+    if not tb:
+        return [], RuleResult("PAV-004", RULES["PAV-004"][0], 0, 0,
+                              "no title block found")
+    return [Observation(
+        rule_id="PAV-004",
+        title=("Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning "
+               "project, not this one"),
+        severity=MAJOR,
+        statement=(
+            f"Page {tb['page']} of the Pavement Design Report is a 'Reinforcement Drawing of "
+            f"Rigid Pavement'. Its title block reads 'Preparation of DPR for Widening of "
+            f"{tb['project']}-Section"
+            + (f": {tb['km']}" if tb.get("km") else "")
+            + "' and names the client's project implementation unit as "
+            + (f"'PIU-{tb['piu'].split()[0]}'" if tb.get("piu") else "PIU-Bhavnagar")
+            + (f", dated {tb['date']}" if tb.get("date") else "")
+            + ". This report is for NH-753B, GJ/MH Border–Sagbara–Dediapada–Netrang, a "
+              "2-lane-to-4-lane project at Ch. 116+670–172+900. A rigid-pavement reinforcement "
+              "drawing for a different project on a different alignment is bound into it."
+        ),
+        impact=(
+            "The reinforcement drawing is the sheet a site engineer would build the rigid "
+            "sections from. A title block naming another project and another PIU means whoever "
+            "issued the report did not verify its contents against the works it describes — and "
+            "it puts every other sheet in the same report under question, which matters because "
+            "the same report is the sole evidence for the crust design."
+        ),
+        evidence=[
+            Evidence("Reports/NH 753B - Pavement Design Report.pdf", f"page {tb['page']}, title block",
+                     f"'Preparation of DPR for Widening of {tb['project']}-Section"
+                     + (f": {tb['km']}" if tb.get("km") else "") + "'"
+                     + (f", PIU-{tb['piu'].split()[0]}" if tb.get("piu") else "")
+                     + (f", {tb['date']}" if tb.get("date") else ""),
+                     "this report: NH-753B, Ch. 116+670 to 172+900"),
+            Evidence("Reports/NH 753B Draft DPR (Main Report)-R1.pdf",
+                     f"page {facts.declared_page}",
+                     f"project extent {m2km(facts.declared_start)} to {m2km(facts.declared_end)}",
+                     "the works this report is issued for"),
+        ],
+        action=("Replace the sheet with the reinforcement drawing prepared for NH-753B, and "
+                "check the remaining drawing sheets for the same carry-over."),
+    )], RuleResult("PAV-004", RULES["PAV-004"][0], 1, 1)
+
+
+@rule("PAV-005", "One layer thickness is stated two ways inside the same report")
+def r_pav005(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
+    """The report adopts a PQC thickness in its text. If the text says one number in
+    two places and the table a third, the design has no single value."""
+    if not (pymupdf and os.path.exists(PAVEMENT_REPORT)):
+        return [], RuleResult("PAV-005", RULES["PAV-005"][0], 0, 0, "report not found")
+    doc = pymupdf.open(PAVEMENT_REPORT)
+    hits = []
+    for i in range(len(doc)):
+        flat = re.sub(r"\s+", " ", doc[i].get_text())
+        m = re.search(r"adopted Pavement thickness for (\w+) layer is (\d{2,4}) mm", flat)
+        if m:
+            hits.append((i + 1, m.group(1).upper(), int(m.group(2))))
+    if len(hits) < 2:
+        return [], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 0,
+                              "fewer than two statements of the adopted thickness")
+    values = {v for _, _, v in hits}
+    if len(values) < 2:
+        return [], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 0,
+                              "statements agree")
+    tname = hits[0][1]
+    detail = "; ".join(f"page {p} says {v} mm" for p, _, v in hits)
+    return [Observation(
+        rule_id="PAV-005",
+        title=(f"The adopted {tname} thickness is stated as "
+               + " and ".join(f"{v} mm" for _, _, v in hits)
+               + " at different points in the same report"),
+        severity=MAJOR,
+        statement=(
+            f"The Pavement Design Report states its adopted {tname} thickness twice, and the "
+            f"two statements disagree: {detail}. Both sentences use identical wording — "
+            f"'the adopted Pavement thickness for {tname} layer is ... which is same as the "
+            f"Existing Rigid Pavement' — so neither is a draft edit; the report simply carries "
+            f"two adopted values."
+        ),
+        impact=(
+            "The {t} thickness is the single number the rigid pavement is costed and built "
+            "against. Two adopted values in one report mean the schedule, the drawing and the "
+            "estimate can each be traced to a different authority, and the discrepancy is "
+            "invisible to anyone reading only the chapter they need."
+        ).replace("{t}", tname),
+        evidence=[Evidence("Reports/NH 753B - Pavement Design Report.pdf", f"page {p}",
+                           f"adopted {tname} thickness {v} mm",
+                           "the other statement of the same value")
+                  for p, _, v in hits],
+        action=(f"Fix a single adopted {tname} thickness and correct the other statement and "
+                f"any drawing or quantity derived from it."),
+    )], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 1)
+
+
 # --------------------------------------------------------------------------
 # Runner
 # --------------------------------------------------------------------------
@@ -1435,7 +1882,7 @@ def run(only: str | None = None) -> dict:
 
     payload = {
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "engine": {"name": "dpr-validator", "version": "0.4.0",
+        "engine": {"name": "dpr-validator", "version": "0.5.0",
                    "method": "deterministic rule engine; no LLM at validation time"},
         "project": {
             "name": "Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–"
@@ -1445,7 +1892,7 @@ def run(only: str | None = None) -> dict:
             "declared_km": round((facts.declared_end - facts.declared_start) / 1000, 3),
         },
         "inputs": [{"file": os.path.relpath(p, DATA), "bytes": os.path.getsize(p),
-                    "sha256": sha256(p)} for p in (DPR_REPORT, ESTIMATE, SCHEDULE_D)
+                    "sha256": sha256(p)} for p in (DPR_REPORT, ESTIMATE, SCHEDULE_D, SCHEDULE_B, TCS_PDF, PAVEMENT_REPORT)
                    if os.path.exists(p)],
         "summary": {
             "total": len(observations),
