@@ -70,8 +70,8 @@
 | Required Deliverable | Artifact Path | Current Status | Notes |
 |---|---|---|---|
 | **1. Concept Note** | `data/extracted` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 13 findings, worked `EST-003` example, operational value, and honest gaps |
-| **2. Technical Documentation** | `data/extracted` | Drafted | Architecture diagram, 11-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
-| **3. Sample Outputs with Page & Table References** | `data/extracted` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 12 observations with full evidence tables, SHA-256 input digests, and 11-rule coverage table including both passing checks |
+| **2. Technical Documentation** | `data/extracted` | Drafted | Architecture diagram, 17-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
+| **3. Sample Outputs with Page & Table References** | `data/extracted` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 19 observations with full evidence tables, SHA-256 input digests, and 17-rule coverage table including both passing checks |
 | **4. Source Code** | `data/extracted` | Exists & ran on NH-753B (v0.5.0) | 1,960 lines, 104,730 bytes / 102.3 KB; both specialist reviews (DomainReviewer domain, ArithmeticReviewer arithmetic) folded in |
 | **5. Working Prototype Demo + Hosted Sample Link** | *Not yet packaged* | **PENDING** | Demo recording/walkthrough and external hosted URL for the 680.69 MB raw NH-753B dataset remain to be prepared before the 14 Dec 2026 11:00 AM IST deadline |
 
