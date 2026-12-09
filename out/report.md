@@ -2,9 +2,9 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-09T19:14:27+05:30  
+**Generated:** 2026-12-09T19:36:13+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
-**Result:** 19 observations — 7 critical, 11 major, 1 minor, 0 advisory
+**Result:** 18 observations — 7 critical, 9 major, 2 minor, 0 advisory
 
 
 ## Rule coverage
@@ -22,12 +22,11 @@
 | STR-002 | Structure sub-estimate — deck area with no priced amount | 5 | 1 |
 | NUM-001 | Sub-estimate numbering does not identify a package | 16 | 1 |
 | STD-001 | Schedule D — the defined 'Manual' is the two-laning manual | 2 | 1 |
-| STD-002 | TCS schedule text describes a lane configuration the project does not build | 53 | 1 |
+| STD-002 | The priced lane descriptions come from a hidden, superseded six-lane working sheet | 179 | 1 |
 | PAV-001 | Design crust is thinner than the contract's stated minimum | 6 | 2 |
-| PAV-002 | Service road is designed flexible where the contract mandates rigid | 1 | 1 |
+| PAV-002 | 640 m of service road is designed flexible where the contract mandates rigid | 1 | 1 |
 | PAV-003 | Trial pits are reported outside the project's own extent | 1 | 1 |
 | PAV-004 | Drawing title block belongs to a different project | 1 | 1 |
-| PAV-005 | One layer thickness is stated two ways inside the same report | 2 | 1 |
 
 
 ## [Critical] EST-001 — 912 cells display #REF! across 33 sheets; 386 formulas contain a broken reference
@@ -107,9 +106,9 @@ Across the 48 sheets that declare a sub-estimate, 9 numbers are used for more th
 
 ## [Critical] PAV-001 — Main-carriageway BC is designed 40 mm against a contractual minimum of 50 mm
 
-Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. It is not an engineering preference: Schedule B forecloses the argument in advance.
+Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. The 40 mm crust is the report own IRC:37-2018 design for 75 MSA at CBR 10% (PDF pp.36-37), so this finding does not assert the design is structurally inadequate. It asserts that the design sits below the floor the contract itself sets, and must be reconciled to 50 mm or formally deviated under Schedule D.
 
-**Why it matters.** The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Getting this wrong is not a paperwork defect — it is the difference between a pavement designed for the traffic it must carry over the concession period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.
+**Why it matters.** The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Either way the priced section does not match the contract it is priced against, and the concessionaire inherits the discrepancy while period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.
 
 **Evidence**
 
@@ -222,23 +221,6 @@ For the rigid main-carriageway sections, Schedule B cl.5.3.1 requires GSB 300 mm
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Major] PAV-002 — Service-road schedule designs a flexible pavement where Schedule B mandates rigid for service roads and slip roads
-
-Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does give a rigid service-road option, so the report itself contains both answers; only the flexible one reaches the priced quantities.
-
-**Why it matters.** Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.
-
-**Evidence**
-
-- `Schedule B (NH-753B).pdf` · page 25, cl.5.2.3 → 'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025' _[reference: mandatory, no clause allowing flexible]_
-- `Reports/NH 753B - Pavement Design Report.pdf` · page 89, Table 9-3 → flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm _[reference: Table 9-4 in the same report also proposes a rigid service road]_
-- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-) → flexible connecting-road section drawn and priced _[reference: Schedule B requires rigid for service/slip roads]_
-
-**Recommended action.** Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.
-
-*Confidence: high · Status: machine-generated · requires officer review*
-
-
 ## [Major] PAV-003 — Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent
 
 The Pavement Design Report states its existing-crust and subgrade investigation was 'measured along the project stretch from Ch. 180+000 to Ch. 265+500'. The project this report belongs to is 116+670 to 172+900 — a different 56.230 km. The report's own Table 6-1 then lists investigation chainages from 124+000 to 174+900, which is neither of those two ranges. Three different extents are therefore in play in one chapter, and the stated range does not intersect the project at all.
@@ -272,22 +254,6 @@ Page 131 of the Pavement Design Report is a 'Reinforcement Drawing of Rigid Pave
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Major] PAV-005 — The adopted PQC thickness is stated as 300 mm and 230 mm at different points in the same report
-
-The Pavement Design Report states its adopted PQC thickness twice, and the two statements disagree: page 51 says 300 mm; page 80 says 230 mm. Both sentences use identical wording — 'the adopted Pavement thickness for PQC layer is ... which is same as the Existing Rigid Pavement' — so neither is a draft edit; the report simply carries two adopted values.
-
-**Why it matters.** The PQC thickness is the single number the rigid pavement is costed and built against. Two adopted values in one report mean the schedule, the drawing and the estimate can each be traced to a different authority, and the discrepancy is invisible to anyone reading only the chapter they need.
-
-**Evidence**
-
-- `Reports/NH 753B - Pavement Design Report.pdf` · page 51 → adopted PQC thickness 300 mm _[reference: the other statement of the same value]_
-- `Reports/NH 753B - Pavement Design Report.pdf` · page 80 → adopted PQC thickness 230 mm _[reference: the other statement of the same value]_
-
-**Recommended action.** Fix a single adopted PQC thickness and correct the other statement and any drawing or quantity derived from it.
-
-*Confidence: high · Status: machine-generated · requires officer review*
-
-
 ## [Major] STD-001 — Schedule D defines 'the Manual' as IRC:SP:73 (two-laning) while its annexure mandates IRC:SP:84 (four-laning)
 
 Schedule D's operative definitions name IRC:SP:73-2018 — the Manual of Specifications and Standards for Two Laning with Paved Shoulder — as the governing manual ('referred to herein as the Manual'), while the Annexure to the same Schedule mandates IRC:SP:84-2019, the four-laning manual. This is a four-laning project. The deviation clause in the same Schedule is expressed as a deviation from 'the Manual', so which manual is meant changes what counts as a deviation.
@@ -304,20 +270,19 @@ Schedule D's operative definitions name IRC:SP:73-2018 — the Manual of Specifi
 *Confidence: high · Status: machine-generated · requires officer review*
 
 
-## [Major] STD-002 — TCS schedule describes widening a 4-lane road to 6 lanes — the project is 2-lane to 4-lane
+## [Major] STD-002 — The priced lane descriptions come from a hidden, superseded six-lane working sheet
 
-35 of the 53 rows in the workbook's 'TCS Schedule' carry the description 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' — covering 22,666 m, 40.3% of the declared 56,230 m extent, against codes TCS-1, TCS-2, TCS-2A, TCS-3. The project itself is the upgradation of an existing 2-lane carriageway to 4-lane, and the DPR's own key-features table records an existing carriageway of 'Two Lane with Paved Shoulders'. A 4-lane-to-6-lane description therefore describes work outside the sanctioned scope, on the very schedule that prices the carriageway.
+The workbook sheet named TCS Schedule is hidden, spans 22,666 m (40.3% of the declared 56,230 m extent) and carries 35 rows described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. That describes widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers the full extent in 126 rows and describes only four-lane and two-lane sections: no six-lane wording appears in it at all. The project itself is the upgradation of an existing 2-lane carriageway to 4 lanes.
 
-**Why it matters.** The schedule that prices the largest cost line in the estimate is labelled for a different scope than the one awarded. Either the text is stale and the quantities are right, or the quantities were measured for a six-lane section. Nothing in the document says which, so a reviewer cannot confirm what the carriageway rate is actually being paid for — and a stale description on a priced schedule is exactly what a variation claim is built on.
+**Why it matters.** Two schedules in the same package disagree about what road is being built, and the one carrying the six-lane descriptions is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
 
 **Evidence**
 
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 7 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' _[reference: project scope: 2-lane to 4-lane]_
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 9 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' _[reference: project scope: 2-lane to 4-lane]_
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' row 10 → TCS-2: 'Six lane VUP approach with full ht RE wall with 10m wide service raod on both side' _[reference: project scope: 2-lane to 4-lane]_
-- `NH 753B Draft DPR (Main Report)-R1.pdf` · page 11, Table 2-2 'Key Features' → Existing Carriageway: 'Two Lane with Paved Shoulders' _[reference: 4-lane-to-6-lane widening is not this project]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden) row 7 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' _[reference: superseded working sheet]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden) row 9 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' _[reference: superseded working sheet]_
+- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · 126 rows, 116+670 to 172+900 → 126 rows; 0 four-lane codes, 0 six-lane codes _[reference: the issued document of record]_
 
-**Recommended action.** Correct the TCS descriptions and codes to the awarded 2-to-4-lane scope, or issue the six-lane sections as a separate sanctioned scope with their own quantities.
+**Recommended action.** Withdraw or align the hidden working sheet, and confirm in writing which schedule the priced quantities were measured from.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
@@ -351,5 +316,22 @@ The issued TCS Schedule PDF prices 56,230 m (126 rows across 5 pages) — the wh
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet 'TCS Schedule' rows 7–59 → 53 segments, sum of Length (m) → 34,723.00 m (34.72 km), codes TCS-1..TCS-6
 
 **Recommended action.** Delete the hidden 'TCS Schedule' sheet from the issued workbook, or mark it superseded in-cell; keep one schedule of record and one TCS code set.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+
+## [Minor] PAV-002 — 640 m of service road is designed flexible where the contract mandates rigid
+
+Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does also gives a rigid service-road design, which covers the remaining 15,095 m and matches the priced abstract, so the disagreement is confined to these 640 m.
+
+**Why it matters.** Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.
+
+**Evidence**
+
+- `Schedule B (NH-753B).pdf` · page 25, cl.5.2.3 → 'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025' _[reference: mandatory, no clause allowing flexible]_
+- `Reports/NH 753B - Pavement Design Report.pdf` · page 89, Table 9-3 → flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm _[reference: Table 9-4 in the same report also proposes a rigid service road]_
+- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-) → flexible connecting-road section drawn and priced _[reference: Schedule B requires rigid for service/slip roads]_
+
+**Recommended action.** Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.
 
 *Confidence: high · Status: machine-generated · requires officer review*

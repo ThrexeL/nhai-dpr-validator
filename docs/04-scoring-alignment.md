@@ -1,6 +1,6 @@
 # Scoring Alignment Matrix — NHAI Hackathon 8.0
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 17 rules evaluated, 15 fired, 2 passed cleanly, **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
@@ -23,7 +23,7 @@
 
 ## 1. Innovation (30 Marks)
 
-1. **Deterministic verification instead of a document chatbot.** The hackathon notice highlights reliability, explainability, and practical utility rather than a general-purpose document chatbot alone. `dpr-validator` runs zero LLM calls during validation. Every observation is emitted by a named Python rule (`CHN-001` through `PAV-005`) whose output is repeatable across runs on identical inputs.
+1. **Deterministic verification instead of a document chatbot.** The hackathon notice highlights reliability, explainability, and practical utility rather than a general-purpose document chatbot alone. `dpr-validator` runs zero LLM calls during validation. Every observation is emitted by a named Python rule (`CHN-001` through `PAV-004`) whose output is repeatable across runs on identical inputs.
 2. **Dual-view spreadsheet auditing (`Workbook` class).** Loading the cost estimate workbook simultaneously in cached-value mode (`data_only=True`) and raw-formula mode (`data_only=False`) catches defects invisible to PDF/text extraction or single-view spreadsheet readers:
    - `EST-001` reports both views of the same defect: **912 cells display `#REF!` across 33 sheets** (what Excel's Find All returns), and of those, **386 are formulas whose own text contains a broken reference across 26 sheets**. Each carries exact cell coordinates and the raw formula string (e.g., `'Normative'!A12` → `=+'RECAP (EPC)'!#REF!`).
    - `EST-003` reads the literal formula `=500000000/1.18` in `RECAP (HAM)` cell `C28` and proves it is a hardcoded ₹50 crore base rather than a link to the `UTILITY` worksheet (`'Say : ₹100,000,000'` at row 77).
@@ -36,7 +36,7 @@
    - A station-equation mirror column in `Minor Bridge` (`existing + mirror = 90,000` on all 15 rows) was confirmed to be a legitimate convention and removed rather than reported as a datum defect.
    - `CHN-001` was first written as "the documents price three different lengths" and **demoted to Minor** once the issued `TCS Schedule` PDF was read directly: it covers all 56,230 m in 126 continuous rows, so there is no missing cross-section basis. What survives is narrower and true — the workbook ships a hidden, superseded 34.72 km schedule alongside it.
 
-**Honest gap under Innovation:** The 17 rules fall into two kinds. Eleven check internal integrity — arithmetic, formula errors, chainage datums, register counts, numbering keys, recap traceability. The five `PAV` rules check *contractual conformance*: they compare the design actually proposed against the requirement another document states, layer by layer in millimetres, and catch a design that sits below its own contract's floor. What none of them does is compute an independent design — no IRC:37 crust derivation from design traffic and CBR, no IRC:SP:84 geometric derivation, no catchment-based culvert spacing. That boundary is stated in the documentation rather than glossed over, because a comparison can be re-checked by opening two pages and an independent design calculation cannot.
+**Honest gap under Innovation:** The 16 rules fall into two kinds. Eleven check internal integrity — arithmetic, formula errors, chainage datums, register counts, numbering keys, recap traceability. The five `PAV` rules check *contractual conformance*: they compare the design actually proposed against the requirement another document states, layer by layer in millimetres, and catch a design that sits below its own contract's floor. What none of them does is compute an independent design — no IRC:37 crust derivation from design traffic and CBR, no IRC:SP:84 geometric derivation, no catchment-based culvert spacing. That boundary is stated in the documentation rather than glossed over, because a comparison can be re-checked by opening two pages and an independent design calculation cannot.
 
 ---
 
@@ -44,7 +44,7 @@
 
 1. **Zero external infrastructure or data-governance blockers.** NHAI DPRs and cost estimates contain sensitive pre-bid commercial figures. `dpr-validator` runs completely offline on a standard Windows or Linux machine using Python 3.10+ and two open-source libraries (`openpyxl`, `pymupdf`). No cloud API, GPU, or external data upload is needed.
 2. **Compact, auditable codebase.** The entire prototype lives in a single readable Python module (`dpr_validator/engine.py`, 1,960 lines, 104,730 bytes / 102.3 KB) with clear separation between ingestion (`Workbook`), shared extraction (`Facts`), rule functions (`RULES`), and rendering (`render_markdown`).
-3. **Demonstrated execution on real NHAI data.** The engine has already executed end-to-end on the NH-753B package (74-sheet cost estimate, 77-page draft DPR, 12-page Schedule D, 61-page Schedule B, 133-page Pavement Design Report, 53-segment issued TCS schedule), evaluating 17 rules (2 passing cleanly, 15 firing 19 observations) and emitting `out/observations.json` (47.6 KB) and `out/report.md` (36.4 KB) with SHA-256 input hashes.
+3. **Demonstrated execution on real NHAI data.** The engine has already executed end-to-end on the NH-753B package (74-sheet cost estimate, 77-page draft DPR, 12-page Schedule D, 61-page Schedule B, 133-page Pavement Design Report, 53-segment issued TCS schedule), evaluating 16 rules (2 passing cleanly, 15 firing 18 observations) and emitting `out/observations.json` (47.6 KB) and `out/report.md` (36.4 KB) with SHA-256 input hashes.
 4. **Fits NHAI's existing approval authority.** Every observation is labelled `machine-generated · requires officer review` and provides a concrete recommended action plus exact sheet/cell/page locators. The system prepares a verifiable scrutiny sheet; PATSC, Independent Engineer, and Regional Office engineers retain all approval decisions.
 
 **Honest gap under Feasibility:** The engine has been run on one real package (NH-753B). Execution speed benchmarks and cross-consultant layout resilience are not yet measured. Both specialist reviews are folded in: Mason's domain review (`mason-domain-review.md`) confirmed the utility gap is a detail-and-reconciliation gap rather than proof of overpayment, and Rivet's independent re-derivation (`rivet-verification.md`) re-derived every figure without reading the engine source.
@@ -69,9 +69,9 @@
 
 | Required Deliverable | Artifact Path | Current Status | Notes |
 |---|---|---|---|
-| **1. Concept Note** | `F:\NHAI-Hackathon\proto\docs\01-concept-note.md` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 19 findings, worked `EST-003` example, operational value, and honest gaps |
+| **1. Concept Note** | `F:\NHAI-Hackathon\proto\docs\01-concept-note.md` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 18 findings, worked `EST-003` example, operational value, and honest gaps |
 | **2. Technical Documentation** | `F:\NHAI-Hackathon\proto\docs\02-technical-documentation.md` | Drafted | Architecture diagram, 17-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
-| **3. Sample Outputs with Page & Table References** | `F:\NHAI-Hackathon\proto\docs\03-sample-outputs.md` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 19 observations with full evidence tables, SHA-256 input digests, and 17-rule coverage table including both passing checks |
+| **3. Sample Outputs with Page & Table References** | `F:\NHAI-Hackathon\proto\docs\03-sample-outputs.md` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 18 observations with full evidence tables, SHA-256 input digests, and 17-rule coverage table including both passing checks |
 | **4. Source Code** | `F:\NHAI-Hackathon\proto\dpr_validator\engine.py` | Exists & ran on NH-753B (v0.5.0) | 1,960 lines, 104,730 bytes / 102.3 KB; both specialist reviews (Mason domain, Rivet arithmetic) folded in |
 | **5. Working Prototype Demo + Hosted Sample Link** | *Not yet packaged* | **PENDING** | Demo recording/walkthrough and external hosted URL for the 680.69 MB raw NH-753B dataset remain to be prepared before the 14 Dec 2026 11:00 AM IST deadline |
 

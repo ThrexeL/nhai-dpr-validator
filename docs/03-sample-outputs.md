@@ -1,4 +1,4 @@
-> **Numbers regenerated from the engine: 2026-12-08 (engine v0.5.0).** 17 rules evaluated, 15 fired, **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory). Every figure below is produced by the engine and every observation carries the document and locator a reviewer can open to re-check it. Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine: 2026-12-08 (engine v0.5.0).** 16 rules evaluated, 14 fired, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Every figure below is produced by the engine and every observation carries the document and locator a reviewer can open to re-check it. Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
 
 # Sample outputs with page, sheet and cell references
 
@@ -6,38 +6,46 @@ Every observation below is produced by `dpr_validator/engine.py` from the NH-753
 
 ## Run summary
 
-**Result:** 17 rules evaluated · 15 fired · 2 passed cleanly · **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory).
+| | |
+|---|---|
+| Engine version | `0.5.0` |
+| Rules evaluated | 16 |
+| Rules fired | 14 |
+| Rules passed cleanly | 2 |
+| Observations | **18** |
+| By severity | 7 Critical · 9 Major · 2 Minor · 0 Advisory |
 
-`PASS` is not silence: a rule that runs and finds nothing is listed with zero findings, because coverage is part of the claim. Two rules deliberately pass — `EST-002` (the recap's own arithmetic reconciles to the paisa) and `CHN-002` (the issued TCS schedule has no gaps or length mismatches) — and saying so is more useful to a reviewer than a list of only failures.
+Input files and their SHA-256 digests are recorded in `out/observations.json` under `inputs`.
 
 ## Rule coverage
 
 | Rule | Check | Items checked | Findings |
 |---|---|---:|---:|
-| `EST-001` | Workbook integrity — cells that display an Excel error | 386 | 1 |
-| `EST-002` | Cost recap — sub-estimate traceability | 17 | 0 |
-| `EST-003` | Recap provision does not reconcile to the sheet that should support it | 1 | 1 |
-| `EST-004` | Recap lines with no supporting build-up, and orphaned sub-estimates | 19 | 3 |
-| `CHN-001` | A superseded working schedule ships alongside the issued TCS schedule | 4 | 1 |
-| `CHN-002` | TCS schedule — segment continuity and stated lengths | 53 | 0 |
-| `CHN-003` | Structure chainage — a 'Design' column on an undefined datum | 87 | 1 |
-| `STR-001` | Structure counts — registers contradict the DPR's own structure table | 2 | 2 |
-| `STR-002` | Structure sub-estimate — deck area with no priced amount | 5 | 1 |
-| `NUM-001` | Sub-estimate numbering does not identify a package | 16 | 1 |
-| `STD-001` | Schedule D — the defined 'Manual' is the two-laning manual | 2 | 1 |
-| `STD-002` | TCS schedule text describes a lane configuration the project does not build | 53 | 1 |
-| `PAV-001` | Design crust is thinner than the contract's stated minimum | 6 | 2 |
-| `PAV-002` | Service road is designed flexible where the contract mandates rigid | 1 | 1 |
-| `PAV-003` | Trial pits are reported outside the project's own extent | 1 | 1 |
-| `PAV-004` | Drawing title block belongs to a different project | 1 | 1 |
-| `PAV-005` | One layer thickness is stated two ways inside the same report | 2 | 1 |
+| EST-001 | Workbook integrity — cells that display an Excel error | 386 | 1 |
+| EST-002 | Cost recap — sub-estimate traceability | 17 | 0 |
+| EST-003 | Recap provision does not reconcile to the sheet that should support it | 1 | 1 |
+| EST-004 | Recap lines with no supporting build-up, and orphaned sub-estimates | 19 | 3 |
+| CHN-001 | A superseded working schedule ships alongside the issued TCS schedule | 4 | 1 |
+| CHN-002 | TCS schedule — segment continuity and stated lengths | 53 | 0 |
+| CHN-003 | Structure chainage — a 'Design' column on an undefined datum | 87 | 1 |
+| STR-001 | Structure counts — registers contradict the DPR's own structure table | 2 | 2 |
+| STR-002 | Structure sub-estimate — deck area with no priced amount | 5 | 1 |
+| NUM-001 | Sub-estimate numbering does not identify a package | 16 | 1 |
+| STD-001 | Schedule D — the defined 'Manual' is the two-laning manual | 2 | 1 |
+| STD-002 | The priced lane descriptions come from a hidden, superseded six-lane working sheet | 179 | 1 |
+| PAV-001 | Design crust is thinner than the contract's stated minimum | 6 | 2 |
+| PAV-002 | 640 m of service road is designed flexible where the contract mandates rigid | 1 | 1 |
+| PAV-003 | Trial pits are reported outside the project's own extent | 1 | 1 |
+| PAV-004 | Drawing title block belongs to a different project | 1 | 1 |
+
+A rule that fires zero findings is a check that passed, not a check that was skipped: `checked`
+records how many items it examined. A rule absent from this table was withdrawn after verification
+(see `reviews/rivet-pav-verification.md`).
 
 ## Scrutiny index
 
-Ordered as the engine ranks them: by severity, then by rule. A reviewer who reads only this table has the whole case.
-
 | # | Severity | Rule | Finding |
-|---:|---|---|---|
+|---|---|---|---|
 | 1 | Critical | `EST-001` | 912 cells display #REF! across 33 sheets; 386 formulas contain a broken reference |
 | 2 | Critical | `EST-004` | Recap line 9A traces to a consolidated register, not the 'Major Bridge' sub-estimate, which prices different structures |
 | 3 | Critical | `EST-004` | Recap line 9B traces to a consolidated register, not the 'Minor Bridge' sub-estimate, which prices different structures |
@@ -49,16 +57,37 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 | 9 | Major | `EST-003` | Utility-shifting recap provision does not reconcile to its own detail sheet — ₹32.37 crore unexplained |
 | 10 | Major | `EST-004` | Recap line 16 is a typed figure with no calculation behind it |
 | 11 | Major | `PAV-001` | Rigid main-carriageway GSB is designed below the Schedule B minimum |
-| 12 | Major | `PAV-002` | Service-road schedule designs a flexible pavement where Schedule B mandates rigid for service roads and slip roads |
-| 13 | Major | `PAV-003` | Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent |
-| 14 | Major | `PAV-004` | Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one |
-| 15 | Major | `PAV-005` | The adopted PQC thickness is stated as 300 mm and 230 mm at different points in the same report |
-| 16 | Major | `STD-001` | Schedule D defines 'the Manual' as IRC:SP:73 (two-laning) while its annexure mandates IRC:SP:84 (four-laning) |
-| 17 | Major | `STD-002` | TCS schedule describes widening a 4-lane road to 6 lanes — the project is 2-lane to 4-lane |
-| 18 | Major | `STR-002` | 1 of 5 major bridges has deck area but no cost, with contradicting status entries |
-| 19 | Minor | `CHN-001` | Issued TCS schedule covers the full declared extent; a hidden workbook sheet covers a shorter reach under a different code set |
+| 12 | Major | `PAV-003` | Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent |
+| 13 | Major | `PAV-004` | Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one |
+| 14 | Major | `STD-001` | Schedule D defines 'the Manual' as IRC:SP:73 (two-laning) while its annexure mandates IRC:SP:84 (four-laning) |
+| 15 | Major | `STD-002` | The priced lane descriptions come from a hidden, superseded six-lane working sheet |
+| 16 | Major | `STR-002` | 1 of 5 major bridges has deck area but no cost, with contradicting status entries |
+| 17 | Minor | `CHN-001` | Issued TCS schedule covers the full declared extent; a hidden workbook sheet covers a shorter reach under a different code set |
+| 18 | Minor | `PAV-002` | 640 m of service road is designed flexible where the contract mandates rigid |
+
+## Verification record (what was withdrawn and why)
+
+Three rules were narrowed, downgraded or withdrawn after independent re-derivation against the source
+documents, rather than shipped as found. The full audit is in `reviews/rivet-pav-verification.md` and
+`reviews/mason-domain-review.md`; the withdrawals are listed here because a validator that cannot show
+its own false-positive rate is not asking to be trusted.
+
+| Rule | Original claim | What verification found | Outcome |
+|---|---|---|---|
+| `PAV-005` | Adopted PQC thickness stated as 300 mm and 230 mm in the same report | The two figures sit in different chapters and describe different design cases: p.51 is Ch.7 (main carriageway, Table 9-2 gives 300 mm) and p.80 is Ch.8 (rigid service road, Table 9-4 gives 230 mm). Each matches its own summary table. | **Withdrawn** |
+| `PAV-002` | Service road is designed flexible where the contract mandates rigid | Real, but confined to 640 m: the report designs 15,095 m rigid against 640 m flexible, and the priced abstract is predominantly rigid cement concrete. The original wording claimed only the flexible section reached the priced quantities, which the workbook refutes. | **Downgraded Major to Minor, scope corrected** |
+| `STD-002` | TCS schedule describes widening a 4-lane road to 6 lanes across 22,666 m | The six-lane wording exists only in a *hidden, superseded* workbook sheet spanning a partial reach. The issued TCS Schedule PDF covers the full extent and carries 76 four-lane references and **zero** six-lane references. Rewritten to report the two-schedules conflict rather than a project-scope error. | **Rewritten** |
+| `CHN-001` | The package prices three different project lengths | A complete 56,230 m issued TCS schedule exists (126 rows, 0 gaps). The shorter 34,723 m reach lives in a hidden working copy. | **Downgraded Critical to Minor, restated** |
+| `PAV-001` | The designed crust is below the contract floor | True and kept, but the original text asserted the design was structurally inadequate for the traffic. The 40 mm crust is the report's own IRC:37-2018 design for 75 MSA; the finding is a contract conflict, not an engineering failure. | **Kept Critical, wording corrected** |
+
+Two further engine defects were fixed as a result: `PAV-005`'s rule was removed entirely, and the
+description column that `STD-002` reads was corrected after it was found to be reading the wrong column
+of the hidden sheet.
 
 ## Full observations
+
+Every observation below is reproduced from `out/observations.json` exactly as the engine emitted it.
+Severity, rule, statement, impact, evidence and recommended action are the engine's own fields.
 
 ### Observation 1 — `[Critical] EST-001`: 912 cells display #REF! across 33 sheets; 386 formulas contain a broken reference
 
@@ -66,16 +95,14 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** The estimate cannot be independently re-derived. Any figure downstream of a broken cell is unsupported — which defeats the purpose of submitting a machine-readable cost estimate at all.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell A12 | formula "=+'RECAP (EPC)'!#REF!" → #REF! | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C14 | formula "=+'TCS Schedule'!C65+'TCS Schedule'!#REF!" → #REF! | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C16 | formula "=+'TCS Schedule'!#REF!+'TCS Schedule'!C64+'TCS Schedule'!#REF!+'TCS Schedule'!#REF!" → #REF! | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C20 | formula "=+('Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!)*2/1000" → #REF! | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell H20 | formula '=+#REF!' → #REF! | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell A23 | formula "=+'RECAP (EPC)'!#REF!" → #REF! | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell A12 | formula "=+'RECAP (EPC)'!#REF!" → #REF! |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C14 | formula "=+'TCS Schedule'!C65+'TCS Schedule'!#REF!" → #REF! |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C16 | formula "=+'TCS Schedule'!#REF!+'TCS Schedule'!C64+'TCS Schedule'!#REF!+'TCS Schedule'!#REF!" → #REF! |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell C20 | formula "=+('Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!+'Abs-MCW(Wid)'!#REF!)*2/1000" → #REF! |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell H20 | formula '=+#REF!' → #REF! |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Normative', cell A23 | formula "=+'RECAP (EPC)'!#REF!" → #REF! |  |
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 26 sheets | 386 error cells in total | expected 0 |
 
 **Recommended action:** Repair the broken references and reissue the workbook before approval. Require a recalculable file as a submission condition.
@@ -88,13 +115,11 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** ₹35.73 crore of major bridges is priced in one sheet and a different set of structures is priced under the same name in another. A reviewer checking the recap against the sub-estimate finds a gap; a bidder can price to whichever sheet is cheaper and point at the other as the estimate of record. The orphaned sheet also means the structures it prices are unpriced in the project cost.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C11 | ₹542,201,717.00 via =Bridge!K39 | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C11 | ₹542,201,717.00 via =Bridge!K39 |  |
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' total row | ₹184,947,991.00 | no formula in the workbook sums to this figure from the recap |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Bridge' cell K39 | ₹542,201,717.00 — where the recap figure actually lives | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Bridge' cell K39 | ₹542,201,717.00 — where the recap figure actually lives |  |
 
 **Recommended action:** State which sheet is the priced register for these structures, delete or mark the other superseded, and make the recap, the sub-estimate and the BOQ all read from that one register.
 
@@ -106,13 +131,11 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** ₹35.27 crore of minor bridges is priced in one sheet and a different set of structures is priced under the same name in another. A reviewer checking the recap against the sub-estimate finds a gap; a bidder can price to whichever sheet is cheaper and point at the other as the estimate of record. The orphaned sheet also means the structures it prices are unpriced in the project cost.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C12 | ₹512,699,582.10 via =Bridge!K31 | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C12 | ₹512,699,582.10 via =Bridge!K31 |  |
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Minor Bridge' total row | ₹160,044,228.00 | no formula in the workbook sums to this figure from the recap |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Bridge' cell K31 | ₹512,699,582.10 — where the recap figure actually lives | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Bridge' cell K31 | ₹512,699,582.10 — where the recap figure actually lives |  |
 
 **Recommended action:** State which sheet is the priced register for these structures, delete or mark the other superseded, and make the recap, the sub-estimate and the BOQ all read from that one register.
 
@@ -124,16 +147,14 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** The sub-estimate number is the only key linking a recap line to the detail that produced it. Where one number means several packages, that link is ambiguous by construction and every cross-reference in the estimate becomes a manual lookup.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets Abs-MCW(RE), Abs-MCW(Wid), Fill Volume Quantity, Mes-MCW(RE), Mes-MCW(Wid), RECAP (EPC), RECAP (HAM) | No. 1 → Road Work - Main Carriageway (Reconstruction) \| Road Work - Main Carriageway (Widening) | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets Abs-Drain, Abs-SR(Wid), Abs-Toll, Mes-Drain, Mes-SR(Wid), Mes-Toll | No. 3 → Drain \| Road Work - Service Road in Widening Stretches \| Toll Plaza & Administrative Building | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS. OF FURNITURE, MEAS. OF FURNITURE, Mes-RE Wall | No. 6 → Reinforced Earth Wall \| Traffic Signs & Safety Measures | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Breast Wall, ABS Toe Wall, MES Breast Wall, MES Sesa Retaining wall, MES Toe Wall | No. 11 → Breast Wall \| Sesa Bridge approach full height Retaining Wall \| Toe Wall | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Retaining, CD Works, MES Retaining wall | No. 12 → CD Works \| Retaining Wall | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Retaining., MES Retaining wall., Minor Bridge | No. 13 → Minor Bridge \| Retaining Wall | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets Abs-MCW(RE), Abs-MCW(Wid), Fill Volume Quantity, Mes-MCW(RE), Mes-MCW(Wid), RECAP (EPC), RECAP (HAM) | No. 1 → Road Work - Main Carriageway (Reconstruction) \| Road Work - Main Carriageway (Widening) |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets Abs-Drain, Abs-SR(Wid), Abs-Toll, Mes-Drain, Mes-SR(Wid), Mes-Toll | No. 3 → Drain \| Road Work - Service Road in Widening Stretches \| Toll Plaza & Administrative Building |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS. OF FURNITURE, MEAS. OF FURNITURE, Mes-RE Wall | No. 6 → Reinforced Earth Wall \| Traffic Signs & Safety Measures |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Breast Wall, ABS Toe Wall, MES Breast Wall, MES Sesa Retaining wall, MES Toe Wall | No. 11 → Breast Wall \| Sesa Bridge approach full height Retaining Wall \| Toe Wall |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Retaining, CD Works, MES Retaining wall | No. 12 → CD Works \| Retaining Wall |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheets ABS Retaining., MES Retaining wall., Minor Bridge | No. 13 → Minor Bridge \| Retaining Wall |  |
 
 **Recommended action:** Assign one unique number per package and key the recap, the detail sheets and the BOQ to the same register.
 
@@ -141,13 +162,11 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 ### Observation 5 — `[Critical] PAV-001`: Main-carriageway BC is designed 40 mm against a contractual minimum of 50 mm
 
-**Observation:** Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. It is not an engineering preference: Schedule B forecloses the argument in advance.
+**Observation:** Schedule B cl.5.3.1 states that pavement layer thicknesses 'shall, however, in no case be less than' the table that follows, and that table sets BC 50 mm for the flexible main carriageway. The Pavement Design Report's Table 9-1 proposes BC 40 mm. The design is therefore below the floor the contract itself sets — BC by 10 mm. The 40 mm crust is the report own IRC:37-2018 design for 75 MSA at CBR 10% (PDF pp.36-37), so this finding does not assert the design is structurally inadequate. It asserts that the design sits below the floor the contract itself sets, and must be reconciled to 50 mm or formally deviated under Schedule D.
 
-**Why it matters:** The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Getting this wrong is not a paperwork defect — it is the difference between a pavement designed for the traffic it must carry over the concession period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.
+**Why it matters:** The pavement as designed does not meet the contract's own minimum, so either the Schedule B table, the design report or the priced cross-sections are wrong. Either way the priced section does not match the contract it is priced against, and the concessionaire inherits the discrepancy while period and one that is not, and it is a defect the concessionaire inherits while carrying the maintenance obligation that makes HAM work.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Schedule B (NH-753B).pdf` | page 25, cl.5.3.1 table | BC minimum crust thickness 50 mm | contractual minimum ('shall in no case be less than') |
 | `Reports/NH 753B - Pavement Design Report.pdf` | page 88, Table 9-1 (Proposed Flexible Crust, Main Carriageway) | BC 40 mm | Schedule B minimum: BC 50 mm |
@@ -163,14 +182,12 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. Where the registers disagree and none is marked authoritative, the priced scope depends on which sheet is opened.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Summary Str. declared count (row 135) | 11 minor bridges | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 'Bridge' sheet | 26 minor bridges | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Sub-estimate sheet 'Minor Bridge' | 15 minor bridges | — |
-| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 32, Table 6-8 | 30 minor bridges total (4 retained, 19 reconstructed, 7 new) | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Summary Str. declared count (row 135) | 11 minor bridges |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 'Bridge' sheet | 26 minor bridges |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Sub-estimate sheet 'Minor Bridge' | 15 minor bridges |  |
+| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 32, Table 6-8 | 30 minor bridges total (4 retained, 19 reconstructed, 7 new) |  |
 
 **Recommended action:** Publish one structure schedule keyed by structure ID and disposition, and derive the summary, the sub-estimates and the BOQ from it.
 
@@ -182,14 +199,12 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** Structure count drives the cost of the largest single element of the estimate and the scope of the concession. Where the registers disagree and none is marked authoritative, the priced scope depends on which sheet is opened.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Summary Str. declared count (row 136) | 2 major bridges | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 'Bridge' sheet | 5 major bridges | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Sub-estimate sheet 'Major Bridge' | 5 major bridges | — |
-| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 32, Table 6-8 | 6 major bridges total (1 retained, 0 reconstructed, 5 new) | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Summary Str. declared count (row 136) | 2 major bridges |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | 'Bridge' sheet | 5 major bridges |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | Sub-estimate sheet 'Major Bridge' | 5 major bridges |  |
+| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 32, Table 6-8 | 6 major bridges total (1 retained, 0 reconstructed, 5 new) |  |
 
 **Recommended action:** Publish one structure schedule keyed by structure ID and disposition, and derive the summary, the sub-estimates and the BOQ from it.
 
@@ -201,9 +216,7 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** Every structure in the DPR is joined to design drawings, quantities and BOQ lines by its design chainage. Where the register's datum is undefined, no structure in the summary can be matched to its design drawing without manual re-keying — which is exactly the labour this validation is meant to remove.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Summary Str.' column 7 (header row) | header reads 'Design Chainage (R5)' | no definition of 'R5' found in the pack |
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | same column, rows 7–128 | range 320 to 37,917; 87/87 outside the mainline extent | design extent 116,670–172,900 m |
@@ -218,13 +231,11 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** ₹32.37 crore of the stated project cost has no supporting workings. Nothing on the record shows what the balance covers, so the figure cannot be checked against measured utility quantities — and a provision with no basis is what a variation claim is priced against after award. This establishes that the detail does not reconcile; it does not by itself show that the provision is wrong, since the DPR lists far more utilities than the worksheet prices.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C28 | formula =500000000/1.18 = ₹423,728,813.56 | UTILITY sheet 'Say :' = ₹100,000,000 |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'UTILITY' row 77 | 'Say : ₹100,000,000' | — |
-| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 51, Table 10-1 'Utility Shifting Excl GST' | ₹42,37,28,814 — the same figure as the recap | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'UTILITY' row 77 | 'Say : ₹100,000,000' |  |
+| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 51, Table 10-1 'Utility Shifting Excl GST' | ₹42,37,28,814 — the same figure as the recap |  |
 
 **Recommended action:** Attach agency-wise utility estimates that build the provision up to the stated amount, or link the recap line to the worksheet total and state the basis for the balance.
 
@@ -236,9 +247,7 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** A lump sum with no build-up is the line most exposed to a variation claim after award: there is nothing on the record to price a change against.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'RECAP (HAM)' cell C19 | literal ₹150,000,000.00, no formula | a sub-estimate worksheet total |
 
@@ -252,9 +261,7 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 **Why it matters:** A rigid pavement's support layer is what the slab is designed against; a 100 mm shortfall in GSB changes the analysis the slab thickness rests on. The PQC thickness itself matches the contract, which makes the GSB the single point of departure — easy to miss on a drawing, and expensive to remedy after the sub-base is laid.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Schedule B (NH-753B).pdf` | page 25, cl.5.3.1 rigid table | GSB 300 mm, PQC 300 mm | contractual minimum for TCS-13 rigid sections |
 | `Reports/NH 753B - Pavement Design Report.pdf` | page 88, Table 9-2 | GSB 200 mm, PQC 300 mm | design value |
@@ -263,33 +270,13 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 12 — `[Major] PAV-002`: Service-road schedule designs a flexible pavement where Schedule B mandates rigid for service roads and slip roads
-
-**Observation:** Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does give a rigid service-road option, so the report itself contains both answers; only the flexible one reaches the priced quantities.
-
-**Why it matters:** Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.
-
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
-|---|---|---|---|
-| `Schedule B (NH-753B).pdf` | page 25, cl.5.2.3 | 'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025' | mandatory, no clause allowing flexible |
-| `Reports/NH 753B - Pavement Design Report.pdf` | page 89, Table 9-3 | flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm | Table 9-4 in the same report also proposes a rigid service road |
-| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-) | flexible connecting-road section drawn and priced | Schedule B requires rigid for service/slip roads |
-
-**Recommended action:** Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.
-
-*Confidence: high · Status: machine-generated · requires officer review*
-
-### Observation 13 — `[Major] PAV-003`: Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent
+### Observation 12 — `[Major] PAV-003`: Subgrade investigation is stated to have run from 180+000 to 265+500, outside the project's 116+670 to 172+900 extent
 
 **Observation:** The Pavement Design Report states its existing-crust and subgrade investigation was 'measured along the project stretch from Ch. 180+000 to Ch. 265+500'. The project this report belongs to is 116+670 to 172+900 — a different 56.230 km. The report's own Table 6-1 then lists investigation chainages from 124+000 to 174+900, which is neither of those two ranges. Three different extents are therefore in play in one chapter, and the stated range does not intersect the project at all.
 
 **Why it matters:** The subgrade CBR governs the crust thickness, so the design's central input is attributed to ground the project does not cover. Either the sentence is a carry-over from another report or the investigation genuinely happened elsewhere; in both cases a reviewer cannot confirm the pavement was designed against this stretch's subgrade, and the design loses its evidential basis.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Reports/NH 753B - Pavement Design Report.pdf` | page 23, §6.1 (existing crust investigation) | 'from Ch. 180+000 to Ch. 265+500' | project extent 116+670 to 172+900 |
 | `Reports/NH 753B Draft DPR (Main Report)-R1.pdf` | page 9 | project extent 116+670 to 172+900 | the extent every other input is measured against |
@@ -299,15 +286,13 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 14 — `[Major] PAV-004`: Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one
+### Observation 13 — `[Major] PAV-004`: Pavement drawing carries a title block for the Pipli–Bhavnagar six-laning project, not this one
 
 **Observation:** Page 131 of the Pavement Design Report is a 'Reinforcement Drawing of Rigid Pavement'. Its title block reads 'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328' and names the client's project implementation unit as 'PIU-Bhavnagar', dated 10-09-2026. This report is for NH-753B, GJ/MH Border–Sagbara–Dediapada–Netrang, a 2-lane-to-4-lane project at Ch. 116+670–172+900. A rigid-pavement reinforcement drawing for a different project on a different alignment is bound into it.
 
 **Why it matters:** The reinforcement drawing is the sheet a site engineer would build the rigid sections from. A title block naming another project and another PIU means whoever issued the report did not verify its contents against the works it describes — and it puts every other sheet in the same report under question, which matters because the same report is the sole evidence for the crust design.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Reports/NH 753B - Pavement Design Report.pdf` | page 131, title block | 'Preparation of DPR for Widening of Pipli - Bhavnagar-Section: km. 136/025 to 169/328', PIU-Bhavnagar, 10-09-2026 | this report: NH-753B, Ch. 116+670 to 172+900 |
 | `Reports/NH 753B Draft DPR (Main Report)-R1.pdf` | page 9 | project extent 116+670 to 172+900 | the works this report is issued for |
@@ -316,90 +301,80 @@ Ordered as the engine ranks them: by severity, then by rule. A reviewer who read
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 15 — `[Major] PAV-005`: The adopted PQC thickness is stated as 300 mm and 230 mm at different points in the same report
-
-**Observation:** The Pavement Design Report states its adopted PQC thickness twice, and the two statements disagree: page 51 says 300 mm; page 80 says 230 mm. Both sentences use identical wording — 'the adopted Pavement thickness for PQC layer is ... which is same as the Existing Rigid Pavement' — so neither is a draft edit; the report simply carries two adopted values.
-
-**Why it matters:** The PQC thickness is the single number the rigid pavement is costed and built against. Two adopted values in one report mean the schedule, the drawing and the estimate can each be traced to a different authority, and the discrepancy is invisible to anyone reading only the chapter they need.
-
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
-|---|---|---|---|
-| `Reports/NH 753B - Pavement Design Report.pdf` | page 51 | adopted PQC thickness 300 mm | the other statement of the same value |
-| `Reports/NH 753B - Pavement Design Report.pdf` | page 80 | adopted PQC thickness 230 mm | the other statement of the same value |
-
-**Recommended action:** Fix a single adopted PQC thickness and correct the other statement and any drawing or quantity derived from it.
-
-*Confidence: high · Status: machine-generated · requires officer review*
-
-### Observation 16 — `[Major] STD-001`: Schedule D defines 'the Manual' as IRC:SP:73 (two-laning) while its annexure mandates IRC:SP:84 (four-laning)
+### Observation 14 — `[Major] STD-001`: Schedule D defines 'the Manual' as IRC:SP:73 (two-laning) while its annexure mandates IRC:SP:84 (four-laning)
 
 **Observation:** Schedule D's operative definitions name IRC:SP:73-2018 — the Manual of Specifications and Standards for Two Laning with Paved Shoulder — as the governing manual ('referred to herein as the Manual'), while the Annexure to the same Schedule mandates IRC:SP:84-2019, the four-laning manual. This is a four-laning project. The deviation clause in the same Schedule is expressed as a deviation from 'the Manual', so which manual is meant changes what counts as a deviation.
 
 **Why it matters:** The document that governs compliance does not identify itself consistently. A design check cannot cite a single governing standard, and a concessionaire can argue deviations against whichever manual suits.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Schedule D (NH-753B).pdf` | page 1, definitions clause | IRC:SP:73-2018 'referred to herein as the Manual' | project is 2-lane to 4-lane widening |
-| `Schedule D (NH-753B).pdf` | page 2, Annexure | IRC:SP:84-2019 mandated | — |
+| `Schedule D (NH-753B).pdf` | page 2, Annexure | IRC:SP:84-2019 mandated |  |
 
 **Recommended action:** Amend the definition to IRC:SP:84-2019 so the defined term matches the annexure.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 17 — `[Major] STD-002`: TCS schedule describes widening a 4-lane road to 6 lanes — the project is 2-lane to 4-lane
+### Observation 15 — `[Major] STD-002`: The priced lane descriptions come from a hidden, superseded six-lane working sheet
 
-**Observation:** 35 of the 53 rows in the workbook's 'TCS Schedule' carry the description 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' — covering 22,666 m, 40.3% of the declared 56,230 m extent, against codes TCS-1, TCS-2, TCS-2A, TCS-3. The project itself is the upgradation of an existing 2-lane carriageway to 4-lane, and the DPR's own key-features table records an existing carriageway of 'Two Lane with Paved Shoulders'. A 4-lane-to-6-lane description therefore describes work outside the sanctioned scope, on the very schedule that prices the carriageway.
+**Observation:** The workbook sheet named TCS Schedule is hidden, spans 22,666 m (40.3% of the declared 56,230 m extent) and carries 35 rows described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. That describes widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers the full extent in 126 rows and describes only four-lane and two-lane sections: no six-lane wording appears in it at all. The project itself is the upgradation of an existing 2-lane carriageway to 4 lanes.
 
-**Why it matters:** The schedule that prices the largest cost line in the estimate is labelled for a different scope than the one awarded. Either the text is stale and the quantities are right, or the quantities were measured for a six-lane section. Nothing in the document says which, so a reviewer cannot confirm what the carriageway rate is actually being paid for — and a stale description on a priced schedule is exactly what a variation claim is built on.
+**Why it matters:** Two schedules in the same package disagree about what road is being built, and the one carrying the six-lane descriptions is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'TCS Schedule' row 7 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' | project scope: 2-lane to 4-lane |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'TCS Schedule' row 9 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section' | project scope: 2-lane to 4-lane |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'TCS Schedule' row 10 | TCS-2: 'Six lane VUP approach with full ht RE wall with 10m wide service raod on both side' | project scope: 2-lane to 4-lane |
-| `NH 753B Draft DPR (Main Report)-R1.pdf` | page 11, Table 2-2 'Key Features' | Existing Carriageway: 'Two Lane with Paved Shoulders' | 4-lane-to-6-lane widening is not this project |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden) row 7 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' | superseded working sheet |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden) row 9 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' | superseded working sheet |
+| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | 126 rows, 116+670 to 172+900 | 126 rows; 0 four-lane codes, 0 six-lane codes | the issued document of record |
 
-**Recommended action:** Correct the TCS descriptions and codes to the awarded 2-to-4-lane scope, or issue the six-lane sections as a separate sanctioned scope with their own quantities.
+**Recommended action:** Withdraw or align the hidden working sheet, and confirm in writing which schedule the priced quantities were measured from.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 18 — `[Major] STR-002`: 1 of 5 major bridges has deck area but no cost, with contradicting status entries
+### Observation 16 — `[Major] STR-002`: 1 of 5 major bridges has deck area but no cost, with contradicting status entries
 
 **Observation:** In the Major Bridge sub-estimate, row 8 (existing chainage 68350.0) carries a slab area of 2,355 sqm but a blank Amount. Row 8 also carries 'New Construction at Both side' and 'Retained' in the same record, so the sheet states this structure is both new construction and retained. The sheet's Total of ₹184,947,991.00 therefore sums only 4 of 5 structures, while the Total Slab Area of 8,635.5 sqm covers all 5; any unit rate derived from those two totals is computed on inconsistent denominators until this row is resolved.
 
 **Why it matters:** One structure in the register carries a measured area with no priced amount and a contradictory status. Either its cost sits inside a neighbouring line — which then cannot be audited — or it is absent from the sub-estimate. The blank does not by itself prove the project total omits it, so the sheet must say which line carries it.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' rows 5–9 | amounts: 7990000, 6970000, 12075000, BLANK, 157912991 | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' row 8 | slab area 2,355 sqm, Amount blank; 'New Construction at Both side' \| 'Retained' | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' total row | sum ₹184,947,991.00 over 8,635.5 sqm | — |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' rows 5–9 | amounts: 7990000, 6970000, 12075000, BLANK, 157912991 |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' row 8 | slab area 2,355 sqm, Amount blank; 'New Construction at Both side' \| 'Retained' |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'Major Bridge' total row | sum ₹184,947,991.00 over 8,635.5 sqm |  |
 
 **Recommended action:** State the status of each structure in the register, and either price this one or name the line that carries its cost; recompute any unit rate on a consistent set of structures.
 
 *Confidence: high · Status: machine-generated · requires officer review*
 
-### Observation 19 — `[Minor] CHN-001`: Issued TCS schedule covers the full declared extent; a hidden workbook sheet covers a shorter reach under a different code set
+### Observation 17 — `[Minor] CHN-001`: Issued TCS schedule covers the full declared extent; a hidden workbook sheet covers a shorter reach under a different code set
 
 **Observation:** The issued TCS Schedule PDF prices 56,230 m (126 rows across 5 pages) — the whole declared extent, in continuous rows with no gap. The live workbook also carries a hidden sheet 'TCS Schedule' pricing 34,723 m for a different span, and it is coded TCS-1 to TCS-6 where the issued schedule runs to TCS-13B. The shorter sheet is 21.51 km short of the issued extent and is not the document of record. The two schedules are therefore not alternative readings of the same length — one supersedes the other, and the workbook still ships both.
 
 **Why it matters:** A reviewer or a bidder opening the workbook can price the works off a superseded 34.72 km schedule while the issued schedule prices 56.23 km, and the differing TCS code sets give no cue that one is stale. The risk is a quantity built on the wrong schedule, not a missing cross-section basis.
 
-**Evidence:**
-
-| Document | Sheet / Page / Cell | Extracted value | Reference |
+| Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
-| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | 126 rows across 5 pages | 116+670 to 172+900, codes TCS-1..TCS-7B → 56,230.00 m (56.23 km) | — |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'TCS Schedule' rows 7–59 | 53 segments, sum of Length (m) → 34,723.00 m (34.72 km), codes TCS-1..TCS-6 | — |
+| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | 126 rows across 5 pages | 116+670 to 172+900, codes TCS-1..TCS-7B → 56,230.00 m (56.23 km) |  |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet 'TCS Schedule' rows 7–59 | 53 segments, sum of Length (m) → 34,723.00 m (34.72 km), codes TCS-1..TCS-6 |  |
 
 **Recommended action:** Delete the hidden 'TCS Schedule' sheet from the issued workbook, or mark it superseded in-cell; keep one schedule of record and one TCS code set.
+
+*Confidence: high · Status: machine-generated · requires officer review*
+
+### Observation 18 — `[Minor] PAV-002`: 640 m of service road is designed flexible where the contract mandates rigid
+
+**Observation:** Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B), Dated 03rd November 2025.' The Pavement Design Report's Table 9-3 then proposes a flexible service road — BC 30 mm, DBM 50 mm, reinforced WMM 180 mm, GSB 200 mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m Connecting Road') draw that flexible section. The same report's Table 9-4 does also gives a rigid service-road design, which covers the remaining 15,095 m and matches the priced abstract, so the disagreement is confined to these 640 m.
+
+**Why it matters:** Service roads are a large quantity on a 56 km widening: getting the pavement type wrong changes the cost, the construction method and the maintenance liability across the whole length, and the contract's wording leaves no discretion. Because the report contains both a rigid and a flexible service-road design, the non-compliance reads as an unfinished choice rather than a considered deviation.
+
+| Document | Locator | Extracted value | Reference value |
+|---|---|---|---|
+| `Schedule B (NH-753B).pdf` | page 25, cl.5.2.3 | 'shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/2025-S&R(P&B) dated 03.11.2025' | mandatory, no clause allowing flexible |
+| `Reports/NH 753B - Pavement Design Report.pdf` | page 89, Table 9-3 | flexible service road: BC 30, DBM 50, reinforced WMM 180, GSB 200 mm | Table 9-4 in the same report also proposes a rigid service road |
+| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | TCS-9B 'RS Wall Approach with 5.5m Connecting Road' (sheet 2, rows 45-) | flexible connecting-road section drawn and priced | Schedule B requires rigid for service/slip roads |
+
+**Recommended action:** Confirm which service-road pavement type is priced, and either redesign to the rigid section Schedule B mandates or record a formal deviation.
 
 *Confidence: high · Status: machine-generated · requires officer review*

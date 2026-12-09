@@ -1,6 +1,6 @@
 # Technical Documentation: `dpr-validator` (v0.5.0)
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 17 rules evaluated, 15 fired, 2 passed cleanly, **19 observations** (7 Critical, 11 Major, 1 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
@@ -86,7 +86,7 @@ The NH-753B dataset contains 15 extracted files totaling 680.69 MB (713,753,252 
 
 ## 3. Rule Catalogue
 
-Version 0.5.0 implements **17 rules** across six families (`EST`, `CHN`, `STR`, `NUM`, `STD`, `PAV`).
+Version 0.5.0 implements **16 rules** across six families (`EST`, `CHN`, `STR`, `NUM`, `STD`, `PAV`).
 
 ### Summary Table
 
@@ -108,7 +108,6 @@ Version 0.5.0 implements **17 rules** across six families (`EST`, `CHN`, `STR`, 
 | `PAV-002` | Service road is designed flexible where the contract mandates rigid | Major | Schedule B cl.5.2.3 vs Pavement Report Table 9-3 | 1 | 1 |
 | `PAV-003` | Trial pits are reported outside the project's own extent | Major | Pavement Report §6.1 vs DPR declared extent and Table 6-1 | 1 | 1 |
 | `PAV-004` | Drawing title block belongs to a different project | Major | Pavement Report drawing title blocks vs DPR declared extent | 1 | 1 |
-| `PAV-005` | One layer thickness is stated two ways inside the same report | Major | Pavement Report text, whole-document scan | 2 | 1 |
 
 ### Rule-by-Rule Specification
 
@@ -128,7 +127,6 @@ Version 0.5.0 implements **17 rules** across six families (`EST`, `CHN`, `STR`, 
 - **`PAV-002` (Pavement type contrary to the contract):** Reads Schedule B cl.5.2.3, which states unconditionally that "the pavement for service road/slip roads **shall be rigid** pavement", then reads the service-road crust the Pavement Report proposes in Table 9-3. Fires when the proposed section is flexible. The finding also records that the same report's Table 9-4 does give a rigid service-road option, so the report carries both answers while only the flexible one reaches the priced quantities — which is why this reads as an unfinished choice rather than a considered deviation.
 - **`PAV-003` (Investigation outside the project extent):** Extracts the chainage range the Pavement Report states for its trial-pit investigation (§6.1) and tests it against the project extent parsed from the Draft DPR. Fires when the two ranges do not intersect at all. On NH-753B the report says **180+000 to 265+500** against a project extent of **116+670 to 172+900**, and its own Table 6-1 lists a third range (124+000 to 174+900) — three extents in one chapter. The rule reports the intersection test only; it does not assert the pits were not dug.
 - **`PAV-004` (Drawing belongs to another project):** Scans every page of the Pavement Report for a drawing title block matching `Preparation of DPR for Widening of ... Section`, and extracts the project name, chainage, PIU and date. Fires when the block names a project other than the one the report is issued for. On NH-753B, page 131 carries a title block for **Pipli–Bhavnagar** six-laning (km 136/025–169/328), PIU Bhavnagar, dated 10-09-2026, inside a report for NH-753B.
-- **`PAV-005` (Same value stated two ways):** Scans the whole Pavement Report for sentences of the form "the adopted Pavement thickness for *layer* layer is *N* mm" and groups them by layer. Fires when one layer is given different adopted values at different points. On NH-753B it finds **PQC 300 mm (page 51) and PQC 230 mm (page 80)**, both introduced with identical wording, so neither reads as a draft edit.
 
 ---
 
@@ -277,4 +275,4 @@ The complete prototype source (`engine.py`: 102.3 KB), generated sample outputs 
 6. **Definition scope of `EST-001`:** `EST-001` counts cells whose formula string contains an Excel error literal (`#REF!`, etc.) — 386 cells across 26 sheets. As recorded in `FINDINGS-STATE.md`, broader definitions of broken formulas yield different counts (1,321 across 36 sheets in an earlier scan) and are not interchangeable with the 386 metric.
 7. **Tax basis in `EST-003`:** `EST-003` compares `RECAP (HAM)` cell `C28` (`=500000000/1.18 = ₹42.37 crore`, a pre-tax base) against `UTILITY` F77 (`₹100,000,000`, the itemised pre-tax total rounded to "Say :"). Both are pre-tax, so the ₹32.37 crore gap needs no further adjustment. The GST treatment of the ₹500,000,000 head-line figure itself is a separate question for the reviewing officer.
 8. **Evidence list truncation in `NUM-001` and `EST-001`:** Both rules cap the JSON `evidence` array to the first 6 detail items (`[:6]`) for readability, while reporting all affected items/counts in the observation statement.
-9. **Single-project testing:** The prototype has been run only on NH-753B. Runtime benchmarks and multi-project false-positive rates are not yet measured — the honest statement is that 17 rules validated against one package is evidence the method works, not evidence that it generalises. Three independent reviews have been conducted (`mason-domain-review.md`, `rivet-verification.md`, `lens-cross-document.md`) and between them corrected four overstated findings, refuted one outright and corrected two figures; those corrections are folded in above.
+9. **Single-project testing:** The prototype has been run only on NH-753B. Runtime benchmarks and multi-project false-positive rates are not yet measured — the honest statement is that 16 rules validated against one package is evidence the method works, not evidence that it generalises. Three independent reviews have been conducted (`mason-domain-review.md`, `rivet-verification.md`, `lens-cross-document.md`) and between them corrected four overstated findings, refuted one outright and corrected two figures; those corrections are folded in above.

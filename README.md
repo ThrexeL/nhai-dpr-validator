@@ -9,7 +9,7 @@ produce the same findings, which is what makes an observation usable as a scruti
 ## What it does
 
 Given a DPR pack (main report PDF, technical schedules, design reports, cost-estimate workbook), it runs
-17 rules across six families and emits one report:
+16 rules across six families and emits one report:
 
 | Family | Rules | What they check |
 |---|---|---|
@@ -18,7 +18,7 @@ Given a DPR pack (main report PDF, technical schedules, design reports, cost-est
 | `STR` | STR-001, STR-002 | Structure registers disagreeing on counts, structures priced at zero |
 | `NUM` | NUM-001 | Sub-estimate numbering that does not identify a package |
 | `STD` | STD-001, STD-002 | Contract schedules defining their own governing manual inconsistently; schedules describing a scope the project does not build |
-| `PAV` | PAV-001 … PAV-005 | Design crust below the contract's stated minimum; pavement type contrary to the contract; investigations outside the project extent; drawings borrowed from another project |
+| `PAV` | PAV-001 … PAV-004 | Design crust below the contract's stated minimum; pavement type contrary to the contract; investigations outside the project extent; drawings borrowed from another project |
 
 Every observation carries `document + locator + extracted value + reference`, a severity, a recommended
 action, and a `machine-generated · requires officer review` status.
@@ -42,7 +42,7 @@ findings can be read without re-running anything.
 
 ## Result on the NH-753B sample package
 
-17 rules evaluated, 15 fired, 2 passed cleanly — **19 observations (7 Critical, 11 Major, 1 Minor)**.
+16 rules evaluated, 14 fired, 2 passed cleanly — **18 observations (7 Critical, 9 Major, 2 Minor)**.
 
 The strongest findings are the ones a checklist-style validator misses — some because they are about
 whether the estimate can be traced at all, and some because they compare two documents against each
@@ -72,7 +72,7 @@ other rather than comparing one number against a threshold:
 |---|---|
 | `docs/01-concept-note.md` | The problem, why a chatbot fails here, the approach, the findings |
 | `docs/02-technical-documentation.md` | Architecture, full rule catalogue, provenance schema, how to add a rule |
-| `docs/03-sample-outputs.md` | All 19 observations with their evidence rows |
+| `docs/03-sample-outputs.md` | All 18 observations with their evidence rows |
 | `docs/04-scoring-alignment.md` | Evidence mapped to the four scoring heads |
 | `out/report.md` | The generated report |
 | `out/observations.json` | The same findings, machine-readable |

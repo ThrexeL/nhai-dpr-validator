@@ -354,10 +354,18 @@ class Facts:
             a, b, c = row[0], row[1], row[2]
             if isinstance(a, (int, float)) and isinstance(b, (int, float)) \
                     and isinstance(c, (int, float)):
+                code = row[4] if len(row) > 4 else None
+                desc = row[5] if len(row) > 5 else None
+                if not isinstance(desc, str) or len(desc.strip()) < 8:
+                    # the description sits further right in this sheet; take the longest
+                    # string cell in the row as the description
+                    strs = [x for x in row[4:] if isinstance(x, str) and len(x.strip()) >= 8]
+                    if strs:
+                        desc = max(strs, key=len)
                 segs.append({"row": i, "from": float(b), "to": float(c),
                              "length": float(row[3]),
-                             "code": row[4] if len(row) > 4 else None,
-                             "description": row[5] if len(row) > 5 else None})
+                             "code": code,
+                             "description": desc})
         return segs
 
     # -- issued TCS schedule (PDF, the document of record) -----------------
@@ -1497,72 +1505,64 @@ def r_std001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("STD-001", RULES["STD-001"][0], 2, len(obs))
 
 
-@rule("STD-002", "TCS schedule text describes a lane configuration the project does not build")
+@rule("STD-002", "The priced lane descriptions come from a hidden, superseded six-lane working sheet")
 def r_std002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
-    """The project is 2-lane to 4-lane. If the TCS schedule's own text describes
-    widening a 4-lane road to 6-lane, either the text is stale or the sections are
-    drawn for a scope that was not awarded — and either way the priced quantities
-    are attached to the wrong description."""
-    segs = facts.tcs or []
-    obs = []
-    if not segs:
-        return [], RuleResult("STD-002", RULES["STD-002"][0], 0, 0, "no TCS schedule")
-
-    six = [s for s in segs if isinstance(s.get("description"), str)
-           and re.search(r"\b6\s*-?\s*lane|\bsix\s*lane", s["description"], re.I)]
-    four = [s for s in segs if isinstance(s.get("description"), str)
-            and re.search(r"\b4\s*-?\s*lane|\bfour\s*lane", s["description"], re.I)
-            and not re.search(r"\b6\s*-?\s*lane|\bsix\s*lane", s["description"], re.I)]
-    if not six:
-        return [], RuleResult("STD-002", RULES["STD-002"][0], len(segs), 0,
-                              "no six-lane wording found")
-
-    codes = sorted({s.get("code") for s in six if s.get("code")})
-    length = sum(s["length"] for s in six)
+    """The workbook sheet named TCS Schedule is hidden and describes widening an existing
+    4-lane carriageway to 6 lanes across a partial span. The issued TCS Schedule PDF is
+    the document of record and describes only four-lane and two-lane sections across the
+    full declared extent. They cannot both be the schedule the quantities rest on."""
+    hidden = facts.tcs or []
+    issued = facts.tcs_pdf or []
+    if not hidden or not issued:
+        return [], RuleResult("STD-002", RULES["STD-002"][0], 0, 0,
+                              "needs both the workbook sheet and the issued PDF")
+    def _6lane(text):
+        t = str(text or "").lower().replace("-", " ").replace("_", " ")
+        return ("6 lane" in t) or ("six lane" in t)
+    six = [x for x in hidden if isinstance(x.get("description"), str) and _6lane(x["description"])]
+    issued_six = [x for x in issued if _6lane(x.get("code"))]
+    issued_four = [x for x in issued if ("4 lane" in str(x.get("code") or "").lower().replace("-", " ") or "four lane" in str(x.get("code") or "").lower().replace("-", " "))]
+    checked = len(hidden) + len(issued)
+    if not six or issued_six:
+        return [], RuleResult("STD-002", RULES["STD-002"][0], checked, 0,
+                              "no six-lane wording confined to the working sheet")
+    length = sum(t["length"] for t in six)
     ext = (facts.declared_end - facts.declared_start) if facts.declared_end else 0.0
+    sample = next((t["description"] for t in six if t.get("description")), "")
     pct = (length / ext * 100) if ext else 0.0
-    sample = next((s["description"] for s in six if s.get("description")), "")
-
-    obs.append(Observation(
+    statement = (
+        "The workbook sheet named TCS Schedule is hidden, spans %s m (%.1f%% of the "
+        "declared %s m extent) and carries %d rows described as %r. That describes "
+        "widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers "
+        "the full extent in %d rows and describes only four-lane and two-lane sections: "
+        "no six-lane wording appears in it at all. The project itself is the upgradation "
+        "of an existing 2-lane carriageway to 4 lanes."
+    ) % (format(length, ",.0f"), pct, format(ext, ",.0f"), len(six), sample[:150], len(issued))
+    impact = (
+        "Two schedules in the same package disagree about what road is being built, and "
+        "the one carrying the six-lane descriptions is a hidden working copy rather than "
+        "the issued document. Anyone pricing from the workbook is pricing against a scope "
+        "that was never advertised, and nothing in the package says which schedule the "
+        "quantities were measured from."
+    )
+    evidence = []
+    for t in six[:2]:
+        evidence.append(Evidence(wb.name, "sheet TCS Schedule (hidden) row %s" % t["row"],
+                                 "%s: %r" % (t.get("code"), str(t.get("description"))[:130]),
+                                 "superseded working sheet"))
+    evidence.append(Evidence("Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
+                             "%d rows, %s to %s" % (len(issued), m2km(issued[0]["from"]),
+                                                    m2km(issued[-1]["to"])),
+                             "%d rows; %d four-lane codes, 0 six-lane codes" % (len(issued), len(issued_four)),
+                             "the issued document of record"))
+    obs = [Observation(
         rule_id="STD-002",
-        title=("TCS schedule describes widening a 4-lane road to 6 lanes — the project "
-               "is 2-lane to 4-lane"),
-        severity=MAJOR,
-        statement=(
-            f"{len(six)} of the {len(segs)} rows in the workbook's 'TCS Schedule' carry the "
-            f"description '{sample[:160]}' — covering {length:,.0f} m, {pct:.1f}% of the "
-            f"declared {ext:,.0f} m extent"
-            + (f", against code{'s' if len(codes) != 1 else ''} "
-               f"{', '.join(c for c in codes if c != 'Retained')}"
-               if len([c for c in codes if c != 'Retained']) else "")
-            + ". The project itself is the upgradation of an existing 2-lane carriageway to "
-            "4-lane, and the DPR's own key-features table records an existing carriageway of "
-            "'Two Lane with Paved Shoulders'. A 4-lane-to-6-lane description therefore "
-            "describes work outside the sanctioned scope, on the very schedule that prices "
-            "the carriageway."
-        ),
-        impact=(
-            "The schedule that prices the largest cost line in the estimate is labelled for a "
-            "different scope than the one awarded. Either the text is stale and the "
-            "quantities are right, or the quantities were measured for a six-lane section. "
-            "Nothing in the document says which, so a reviewer cannot confirm what the "
-            "carriageway rate is actually being paid for — and a stale description on a "
-            "priced schedule is exactly what a variation claim is built on."
-        ),
-        evidence=[Evidence(wb.name, f"sheet 'TCS Schedule' row {s['row']}",
-                           f"{s.get('code')}: '{str(s.get('description'))[:150]}'",
-                           "project scope: 2-lane to 4-lane")
-                  for s in six[:3]]
-        + [Evidence("NH 753B Draft DPR (Main Report)-R1.pdf",
-                    "page 11, Table 2-2 'Key Features'",
-                    "Existing Carriageway: 'Two Lane with Paved Shoulders'",
-                    "4-lane-to-6-lane widening is not this project")],
-        action=("Correct the TCS descriptions and codes to the awarded 2-to-4-lane scope, or "
-                "issue the six-lane sections as a separate sanctioned scope with their own "
-                "quantities."),
-    ))
-    return obs, RuleResult("STD-002", RULES["STD-002"][0], len(segs), len(obs))
-
+        title="The priced lane descriptions come from a hidden, superseded six-lane working sheet",
+        severity=MAJOR, statement=statement, impact=impact, evidence=evidence,
+        action=("Withdraw or align the hidden working sheet, and confirm in writing which "
+                "schedule the priced quantities were measured from."),
+    )]
+    return obs, RuleResult("STD-002", RULES["STD-002"][0], checked, len(obs))
 
 @rule("PAV-001", "Design crust is thinner than the contract's stated minimum")
 def r_pav001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
@@ -1617,14 +1617,14 @@ def r_pav001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
                 f"proposes "
                 + ", ".join(f"{l} {p} mm" for l, _, p in thin)
                 + f". The design is therefore below the floor the contract itself sets — "
-                f"{', '.join(f'{l} by {r - p} mm' for l, r, p in thin)}. It is not an "
-                f"engineering preference: Schedule B forecloses the argument in advance."
+                f"{', '.join(f'{l} by {r - p} mm' for l, r, p in thin)}. The 40 mm crust "
+                f"is the report own IRC:37-2018 design for 75 MSA at CBR 10% (PDF pp.36-37), so this finding does not assert the design is structurally inadequate. It asserts that the design sits below the floor the contract itself sets, and must be reconciled to 50 mm or formally deviated under Schedule D."
             ),
             impact=(
                 "The pavement as designed does not meet the contract's own minimum, so either "
                 "the Schedule B table, the design report or the priced cross-sections are "
-                "wrong. Getting this wrong is not a paperwork defect — it is the difference "
-                "between a pavement designed for the traffic it must carry over the concession "
+                "wrong. Either way the priced section does not match the contract it is "
+                "priced against, and the concessionaire inherits the discrepancy while "
                 "period and one that is not, and it is a defect the concessionaire inherits "
                 "while carrying the maintenance obligation that makes HAM work."
             ),
@@ -1678,7 +1678,7 @@ def r_pav001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     return obs, RuleResult("PAV-001", RULES["PAV-001"][0], max(checked, 1), len(obs))
 
 
-@rule("PAV-002", "Service road is designed flexible where the contract mandates rigid")
+@rule("PAV-002", "640 m of service road is designed flexible where the contract mandates rigid")
 def r_pav002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
     """Schedule B cl.5.2.3: 'The pavement for service road/slip roads shall be rigid
     pavement and designed as per MoRTH circular ... 03rd November 2025.' The Pavement
@@ -1691,9 +1691,8 @@ def r_pav002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     svc = pr["svc_flex"]
     return [Observation(
         rule_id="PAV-002",
-        title=("Service-road schedule designs a flexible pavement where Schedule B mandates "
-               "rigid for service roads and slip roads"),
-        severity=MAJOR,
+        title=("640 m of service road is designed flexible where the contract mandates rigid"),
+        severity=MINOR,
         statement=(
             "Schedule B cl.5.2.3 is unconditional: 'The pavement for service road/slip roads "
             "shall be rigid pavement and designed as per MoRTH circular RW/NH-33044/33/"
@@ -1702,8 +1701,8 @@ def r_pav002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
             f"{svc.get('DBM')} mm, reinforced WMM {svc.get('Reinforced WMM')} mm, GSB "
             f"{svc.get('GSB')} mm — and the TCS sheets (TCS-9B, 'RS Wall Approach with 5.5m "
             "Connecting Road') draw that flexible section. The same report's Table 9-4 does "
-            "give a rigid service-road option, so the report itself contains both answers; "
-            "only the flexible one reaches the priced quantities."
+            "also gives a rigid service-road design, which covers the remaining 15,095 m and "
+            "matches the priced abstract, so the disagreement is confined to these 640 m."
         ),
         impact=(
             "Service roads are a large quantity on a 56 km widening: getting the pavement type "
@@ -1835,54 +1834,13 @@ def r_pav004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     )], RuleResult("PAV-004", RULES["PAV-004"][0], 1, 1)
 
 
-@rule("PAV-005", "One layer thickness is stated two ways inside the same report")
-def r_pav005(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
-    """The report adopts a PQC thickness in its text. If the text says one number in
-    two places and the table a third, the design has no single value."""
-    if not (pymupdf and os.path.exists(PAVEMENT_REPORT)):
-        return [], RuleResult("PAV-005", RULES["PAV-005"][0], 0, 0, "report not found")
-    doc = pymupdf.open(PAVEMENT_REPORT)
-    hits = []
-    for i in range(len(doc)):
-        flat = re.sub(r"\s+", " ", doc[i].get_text())
-        m = re.search(r"adopted Pavement thickness for (\w+) layer is (\d{2,4}) mm", flat)
-        if m:
-            hits.append((i + 1, m.group(1).upper(), int(m.group(2))))
-    if len(hits) < 2:
-        return [], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 0,
-                              "fewer than two statements of the adopted thickness")
-    values = {v for _, _, v in hits}
-    if len(values) < 2:
-        return [], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 0,
-                              "statements agree")
-    tname = hits[0][1]
-    detail = "; ".join(f"page {p} says {v} mm" for p, _, v in hits)
-    return [Observation(
-        rule_id="PAV-005",
-        title=(f"The adopted {tname} thickness is stated as "
-               + " and ".join(f"{v} mm" for _, _, v in hits)
-               + " at different points in the same report"),
-        severity=MAJOR,
-        statement=(
-            f"The Pavement Design Report states its adopted {tname} thickness twice, and the "
-            f"two statements disagree: {detail}. Both sentences use identical wording — "
-            f"'the adopted Pavement thickness for {tname} layer is ... which is same as the "
-            f"Existing Rigid Pavement' — so neither is a draft edit; the report simply carries "
-            f"two adopted values."
-        ),
-        impact=(
-            "The {t} thickness is the single number the rigid pavement is costed and built "
-            "against. Two adopted values in one report mean the schedule, the drawing and the "
-            "estimate can each be traced to a different authority, and the discrepancy is "
-            "invisible to anyone reading only the chapter they need."
-        ).replace("{t}", tname),
-        evidence=[Evidence("Reports/NH 753B - Pavement Design Report.pdf", f"page {p}",
-                           f"adopted {tname} thickness {v} mm",
-                           "the other statement of the same value")
-                  for p, _, v in hits],
-        action=(f"Fix a single adopted {tname} thickness and correct the other statement and "
-                f"any drawing or quantity derived from it."),
-    )], RuleResult("PAV-005", RULES["PAV-005"][0], len(hits), 1)
+# PAV-005 WITHDRAWN 2026-12-09 after independent verification (Rivet, rivet-pav-verification.md):
+# the 300 mm (PDF p.51, Ch.7 main carriageway) and 230 mm (PDF p.80, Ch.8 service road)
+# values belong to two different design cases and each matches its own summary table
+# (Table 9-2 and Table 9-4). Verified against the PDF myself: p.51 sits under
+# "7. PAVEMENT DESIGN FOR MAIN CARRIAGEWAY", p.80 under "8. PAVEMENT DESIGN FOR
+# SERVICE ROAD". Reporting it would be a false positive.
+
 
 
 # --------------------------------------------------------------------------
