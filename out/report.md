@@ -2,7 +2,7 @@
 
 **Project:** Upgradation of existing 2-lane to 4-lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B  
 **Declared extent:** 116+670 to 172+900 (56.230 km)  
-**Generated:** 2026-12-09T19:36:13+05:30  
+**Generated:** 2026-12-09T19:47:35+05:30  
 **Method:** deterministic rule engine; no LLM at validation time  
 **Result:** 18 observations — 7 critical, 9 major, 2 minor, 0 advisory
 
@@ -272,15 +272,16 @@ Schedule D's operative definitions name IRC:SP:73-2018 — the Manual of Specifi
 
 ## [Major] STD-002 — The priced lane descriptions come from a hidden, superseded six-lane working sheet
 
-The workbook sheet named TCS Schedule is hidden, spans 22,666 m (40.3% of the declared 56,230 m extent) and carries 35 rows described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. That describes widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers the full extent in 126 rows and describes only four-lane and two-lane sections: no six-lane wording appears in it at all. The project itself is the upgradation of an existing 2-lane carriageway to 4 lanes.
+The workbook sheet named TCS Schedule is hidden and carries 35 rows that mention six lanes, spanning 22,666 m (40.3% of the declared 56,230 m extent); 18 of those rows (17,843 m) are described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. The issued TCS Schedule PDF is the document of record, and none of its 126 rows carries six-lane wording — 76 of them describe a four-lane carriageway. The project is the upgradation of an existing 2-lane carriageway to 4 lanes, so the two schedules describe different roads.
 
-**Why it matters.** Two schedules in the same package disagree about what road is being built, and the one carrying the six-lane descriptions is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
+**Why it matters.** Two schedules in the same package describe different roads, and the one carrying the six-lane wording is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
 
 **Evidence**
 
 - `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden) row 7 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' _[reference: superseded working sheet]_
-- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden) row 9 → TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' _[reference: superseded working sheet]_
-- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · 126 rows, 116+670 to 172+900 → 126 rows; 0 four-lane codes, 0 six-lane codes _[reference: the issued document of record]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden) row 10 → TCS-2: 'Six lane VUP approach with full ht RE wall with 10m wide service raod on both side' _[reference: six-lane wording in the same hidden sheet]_
+- `Cost Estimate - Road works (R4) (15.09.2026).xlsx` · sheet TCS Schedule (hidden), 53 rows → 35 of 53 rows mention six lanes, 22,666 m of 34,723 m _[reference: superseded working sheet]_
+- `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` · 126 rows, 116+670 to 172+900 → 126 rows; 0 six-lane, 76 four-lane _[reference: the issued document of record]_
 
 **Recommended action.** Withdraw or align the hidden working sheet, and confirm in writing which schedule the priced quantities were measured from.
 

@@ -56,8 +56,10 @@ other rather than comparing one number against a threshold:
   `UTILITY` sheet that should itemise it totals ₹10.00 crore and prices only electrical utilities.
   Reported as *detail does not reconcile*, not as over-provision: the DPR itself states the same
   ₹42.37 crore on page 51 and lists utilities the worksheet never prices.
-- **STD-002** — 35 TCS rows describe *"widening the existing 4-lane carriageway to 6-lane"* on a
-  project that is 2-lane to 4-lane, across 22,666 m of the priced carriageway.
+- **STD-002** — the workbook's hidden `TCS Schedule` sheet carries 35 rows that mention six
+  lanes (22,666 m), 18 of them described as *"widening the existing 4-lane carriageway to
+  6-lane"* (17,843 m). The issued 126-row TCS schedule contains no six-lane wording at all,
+  76 of its rows describing a four-lane carriageway. The project is 2-lane to 4-lane.
 - **PAV-001** — Schedule B cl.5.3.1 says layer thicknesses "shall in no case be less than" BC 50 mm;
   the Pavement Design Report's Table 9-1 designs 40 mm. Rigid sections get a 200 mm GSB against a
   300 mm contractual floor. The contract closes the argument the design opens.

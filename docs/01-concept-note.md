@@ -33,7 +33,7 @@ The hackathon notice prioritizes **reliability, explainability, and practical ut
 3. **Rule execution (`RULES`):** Evaluates 17 named checks (`EST-*`, `CHN-*`, `STR-*`, `NUM-*`, `STD-*`, `PAV-*`) with isolated error handling.
 4. **Provenance-bound reporting:** Emits identical `observations.json` and `report.md` on identical inputs. Every finding binds rule ID, source filename, exact locator, extracted value, reference value, and `status: machine-generated · requires officer review`.
 
-## 4. Evidence on NH-753B: 17 Rules Checked, 19 Observations
+## 4. Evidence on NH-753B: 16 Rules Checked, 18 Observations
 
 Against six NH-753B files (`NH 753B Draft DPR (Main Report)-R1.pdf`, `Cost Estimate - Road works (R4) (15.09.2026).xlsx`, `Schedule B (NH-753B).pdf`, `Schedule D (NH-753B).pdf`, `TCS Schedule NH-753B (02-09-2026).pdf`, `NH 753B - Pavement Design Report.pdf`), **2 rules passed cleanly** (`CHN-002`: the workbook TCS sheet's 53 segments are continuous with 0 gaps and 0 length mismatches; `EST-002`: every recap line traces to a figure present in the workbook) and **14 rules fired 18 observations** (7 Critical, 9 Major, 2 Minor). Note that `EST-002` passing is not a contradiction of `EST-004`: the recap's figures all exist somewhere in the workbook, but two of them live in a consolidated register that prices entirely different structures from the sheet carrying the sub-estimate's name.
 
