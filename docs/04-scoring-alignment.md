@@ -70,8 +70,8 @@
 | Required Deliverable | Artifact Path | Current Status | Notes |
 |---|---|---|---|
 | **1. Concept Note** | `F:\NHAI-Hackathon\proto\docs\01-concept-note.md` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 13 findings, worked `EST-003` example, operational value, and honest gaps |
-| **2. Technical Documentation** | `F:\NHAI-Hackathon\proto\docs\02-technical-documentation.md` | Drafted | Architecture diagram, 11-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
-| **3. Sample Outputs with Page & Table References** | `F:\NHAI-Hackathon\proto\docs\03-sample-outputs.md` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 12 observations with full evidence tables, SHA-256 input digests, and 11-rule coverage table including both passing checks |
+| **2. Technical Documentation** | `F:\NHAI-Hackathon\proto\docs\02-technical-documentation.md` | Drafted | Architecture diagram, 17-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
+| **3. Sample Outputs with Page & Table References** | `F:\NHAI-Hackathon\proto\docs\03-sample-outputs.md` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 19 observations with full evidence tables, SHA-256 input digests, and 17-rule coverage table including both passing checks |
 | **4. Source Code** | `F:\NHAI-Hackathon\proto\dpr_validator\engine.py` | Exists & ran on NH-753B (v0.5.0) | 1,960 lines, 104,730 bytes / 102.3 KB; both specialist reviews (Mason domain, Rivet arithmetic) folded in |
 | **5. Working Prototype Demo + Hosted Sample Link** | *Not yet packaged* | **PENDING** | Demo recording/walkthrough and external hosted URL for the 680.69 MB raw NH-753B dataset remain to be prepared before the 14 Dec 2026 11:00 AM IST deadline |
 
