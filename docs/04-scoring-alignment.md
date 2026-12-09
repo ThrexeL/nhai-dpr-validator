@@ -23,7 +23,7 @@
 
 ## 1. Innovation (30 Marks)
 
-1. **Deterministic verification instead of a document chatbot.** The hackathon notice highlights reliability, explainability, and practical utility rather than a general-purpose document chatbot alone. `dpr-validator` runs zero LLM calls during validation. Every observation is emitted by a named Python rule (`EST-001` through `STD-001`) whose output is repeatable across runs on identical inputs.
+1. **Deterministic verification instead of a document chatbot.** The hackathon notice highlights reliability, explainability, and practical utility rather than a general-purpose document chatbot alone. `dpr-validator` runs zero LLM calls during validation. Every observation is emitted by a named Python rule (`CHN-001` through `PAV-005`) whose output is repeatable across runs on identical inputs.
 2. **Dual-view spreadsheet auditing (`Workbook` class).** Loading the cost estimate workbook simultaneously in cached-value mode (`data_only=True`) and raw-formula mode (`data_only=False`) catches defects invisible to PDF/text extraction or single-view spreadsheet readers:
    - `EST-001` reports both views of the same defect: **912 cells display `#REF!` across 33 sheets** (what Excel's Find All returns), and of those, **386 are formulas whose own text contains a broken reference across 26 sheets**. Each carries exact cell coordinates and the raw formula string (e.g., `'Normative'!A12` → `=+'RECAP (EPC)'!#REF!`).
    - `EST-003` reads the literal formula `=500000000/1.18` in `RECAP (HAM)` cell `C28` and proves it is a hardcoded ₹50 crore base rather than a link to the `UTILITY` worksheet (`'Say : ₹100,000,000'` at row 77).
@@ -69,7 +69,7 @@
 
 | Required Deliverable | Artifact Path | Current Status | Notes |
 |---|---|---|---|
-| **1. Concept Note** | `F:\NHAI-Hackathon\proto\docs\01-concept-note.md` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 13 findings, worked `EST-003` example, operational value, and honest gaps |
+| **1. Concept Note** | `F:\NHAI-Hackathon\proto\docs\01-concept-note.md` | Drafted (≤ 2 pages) | Covers problem, chatbot failure modes, deterministic approach, all 19 findings, worked `EST-003` example, operational value, and honest gaps |
 | **2. Technical Documentation** | `F:\NHAI-Hackathon\proto\docs\02-technical-documentation.md` | Drafted | Architecture diagram, 17-rule catalogue, provenance schema, how to add a rule, CLI usage, packaging footprint, and 9 explicit limitations |
 | **3. Sample Outputs with Page & Table References** | `F:\NHAI-Hackathon\proto\docs\03-sample-outputs.md` (backed by `out/report.md` and `out/observations.json`) | Drafted | All 19 observations with full evidence tables, SHA-256 input digests, and 17-rule coverage table including both passing checks |
 | **4. Source Code** | `F:\NHAI-Hackathon\proto\dpr_validator\engine.py` | Exists & ran on NH-753B (v0.5.0) | 1,960 lines, 104,730 bytes / 102.3 KB; both specialist reviews (Mason domain, Rivet arithmetic) folded in |
