@@ -76,13 +76,15 @@ its own false-positive rate is not asking to be trusted.
 |---|---|---|---|
 | `PAV-005` | Adopted PQC thickness stated as 300 mm and 230 mm in the same report | The two figures sit in different chapters and describe different design cases: p.51 is Ch.7 (main carriageway, Table 9-2 gives 300 mm) and p.80 is Ch.8 (rigid service road, Table 9-4 gives 230 mm). Each matches its own summary table. | **Withdrawn** |
 | `PAV-002` | Service road is designed flexible where the contract mandates rigid | Real, but confined to 640 m: the report designs 15,095 m rigid against 640 m flexible, and the priced abstract is predominantly rigid cement concrete. The original wording claimed only the flexible section reached the priced quantities, which the workbook refutes. | **Downgraded Major to Minor, scope corrected** |
-| `STD-002` | TCS schedule describes widening a 4-lane road to 6 lanes across 22,666 m | The six-lane wording exists only in a *hidden, superseded* workbook sheet spanning a partial reach. The issued TCS Schedule PDF covers the full extent and carries 76 four-lane references and **zero** six-lane references. Rewritten to report the two-schedules conflict rather than a project-scope error. | **Rewritten** |
+| `STD-002` | TCS schedule describes widening a 4-lane road to 6 lanes across 22,666 m | The six-lane wording exists only in a *hidden, superseded* workbook sheet; the issued 126-row schedule carries none, and 76 of its rows describe a four-lane carriageway. | **Kept, reworded** — reported against the issued schedule as the document of record, not as a claim about the priced quantities |
 | `CHN-001` | The package prices three different project lengths | A complete 56,230 m issued TCS schedule exists (126 rows, 0 gaps). The shorter 34,723 m reach lives in a hidden working copy. | **Downgraded Critical to Minor, restated** |
 | `PAV-001` | The designed crust is below the contract floor | True and kept, but the original text asserted the design was structurally inadequate for the traffic. The 40 mm crust is the report's own IRC:37-2018 design for 75 MSA; the finding is a contract conflict, not an engineering failure. | **Kept Critical, wording corrected** |
 
-Two further engine defects were fixed as a result: `PAV-005`'s rule was removed entirely, and the
-description column that `STD-002` reads was corrected after it was found to be reading the wrong column
-of the hidden sheet.
+Two further engine defects were fixed as a result. `PAV-005`'s rule was removed entirely. And
+`STD-002` was found to be checking the *TCS code* column rather than the lane description on the
+issued schedule, so its “no six-lane wording” conclusion was vacuous — the issued-PDF parser
+captured no description at all. The parser now captures it, and the rule compares descriptions on
+both sides: 35 six-lane rows in the hidden sheet against 0 in the issued schedule's 126 rows.
 
 ## Full observations
 
@@ -318,15 +320,16 @@ Severity, rule, statement, impact, evidence and recommended action are the engin
 
 ### Observation 15 — `[Major] STD-002`: The priced lane descriptions come from a hidden, superseded six-lane working sheet
 
-**Observation:** The workbook sheet named TCS Schedule is hidden, spans 22,666 m (40.3% of the declared 56,230 m extent) and carries 35 rows described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. That describes widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers the full extent in 126 rows and describes only four-lane and two-lane sections: no six-lane wording appears in it at all. The project itself is the upgradation of an existing 2-lane carriageway to 4 lanes.
+**Observation:** The workbook sheet named TCS Schedule is hidden and carries 35 rows that mention six lanes, spanning 22,666 m (40.3% of the declared 56,230 m extent); 18 of those rows (17,843 m) are described as 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country section'. The issued TCS Schedule PDF is the document of record, and none of its 126 rows carries six-lane wording — 76 of them describe a four-lane carriageway. The project is the upgradation of an existing 2-lane carriageway to 4 lanes, so the two schedules describe different roads.
 
-**Why it matters:** Two schedules in the same package disagree about what road is being built, and the one carrying the six-lane descriptions is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
+**Why it matters:** Two schedules in the same package describe different roads, and the one carrying the six-lane wording is a hidden working copy rather than the issued document. Anyone pricing from the workbook is pricing against a scope that was never advertised, and nothing in the package says which schedule the quantities were measured from.
 
 | Document | Locator | Extracted value | Reference value |
 |---|---|---|---|
 | `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden) row 7 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' | superseded working sheet |
-| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden) row 9 | TCS-1: 'Widening of the existing 4-lane carriageway to 6-lane carriageway with 10 m wide service roads on both sides in open country secti' | superseded working sheet |
-| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | 126 rows, 116+670 to 172+900 | 126 rows; 0 four-lane codes, 0 six-lane codes | the issued document of record |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden) row 10 | TCS-2: 'Six lane VUP approach with full ht RE wall with 10m wide service raod on both side' | six-lane wording in the same hidden sheet |
+| `Cost Estimate - Road works (R4) (15.09.2026).xlsx` | sheet TCS Schedule (hidden), 53 rows | 35 of 53 rows mention six lanes, 22,666 m of 34,723 m | superseded working sheet |
+| `Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf` | 126 rows, 116+670 to 172+900 | 126 rows; 0 six-lane, 76 four-lane | the issued document of record |
 
 **Recommended action:** Withdraw or align the hidden working sheet, and confirm in writing which schedule the priced quantities were measured from.
 

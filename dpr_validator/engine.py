@@ -87,7 +87,7 @@ def preflight():
     print("  Windows:  set DPR_DATA=D:\\path\\to\\extracted")
     print("  bash:     export DPR_DATA=/path/to/extracted")
     print("\nFor a run that needs no data at all, the published outputs are in out/:")
-    print("  out/report.md        19 observations with full citations")
+    print("  out/report.md        the findings with full citations")
     print("  out/observations.json the same findings, machine-readable")
     sys.exit(2)
 
@@ -392,7 +392,8 @@ class Facts:
                     and re.fullmatch(r"\d+(?:\.\d+)?", lines[i + 3])):
                 segs.append({"row": int(lines[i]), "from": ch(lines[i + 1]),
                              "to": ch(lines[i + 2]), "length": float(lines[i + 3]),
-                             "code": lines[i + 4] if i + 4 < len(lines) else ""})
+                             "code": lines[i + 4] if i + 4 < len(lines) else "",
+                             "description": lines[i + 5] if i + 5 < len(lines) else ""})
                 i += 4
             else:
                 i += 1
@@ -1507,53 +1508,79 @@ def r_std001(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
 
 @rule("STD-002", "The priced lane descriptions come from a hidden, superseded six-lane working sheet")
 def r_std002(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]:
-    """The workbook sheet named TCS Schedule is hidden and describes widening an existing
-    4-lane carriageway to 6 lanes across a partial span. The issued TCS Schedule PDF is
-    the document of record and describes only four-lane and two-lane sections across the
-    full declared extent. They cannot both be the schedule the quantities rest on."""
+    """The workbook sheet named TCS Schedule is hidden and carries six-lane lane
+    descriptions across a partial span. The issued TCS Schedule PDF is the document
+    of record and carries none across the full declared extent. They cannot both be
+    the schedule the priced quantities rest on."""
     hidden = facts.tcs or []
     issued = facts.tcs_pdf or []
     if not hidden or not issued:
         return [], RuleResult("STD-002", RULES["STD-002"][0], 0, 0,
                               "needs both the workbook sheet and the issued PDF")
+
+    def _norm(text):
+        return str(text or "").lower().replace("-", " ").replace("_", " ")
+
     def _6lane(text):
-        t = str(text or "").lower().replace("-", " ").replace("_", " ")
+        t = _norm(text)
         return ("6 lane" in t) or ("six lane" in t)
+
+    def _4lane(text):
+        t = _norm(text)
+        return ("4 lane" in t) or ("four lane" in t)
+
     six = [x for x in hidden if isinstance(x.get("description"), str) and _6lane(x["description"])]
-    issued_six = [x for x in issued if _6lane(x.get("code"))]
-    issued_four = [x for x in issued if ("4 lane" in str(x.get("code") or "").lower().replace("-", " ") or "four lane" in str(x.get("code") or "").lower().replace("-", " "))]
+    issued_six = [x for x in issued if _6lane(x.get("description"))]
+    issued_four = [x for x in issued if _4lane(x.get("description"))]
     checked = len(hidden) + len(issued)
     if not six or issued_six:
         return [], RuleResult("STD-002", RULES["STD-002"][0], checked, 0,
                               "no six-lane wording confined to the working sheet")
     length = sum(t["length"] for t in six)
+    widen = [t for t in six if "widening of the existing" in _norm(t.get("description"))]
+    widen_len = sum(t["length"] for t in widen)
     ext = (facts.declared_end - facts.declared_start) if facts.declared_end else 0.0
-    sample = next((t["description"] for t in six if t.get("description")), "")
     pct = (length / ext * 100) if ext else 0.0
+    sample = next((t["description"] for t in widen if t.get("description")), "")
     statement = (
-        "The workbook sheet named TCS Schedule is hidden, spans %s m (%.1f%% of the "
-        "declared %s m extent) and carries %d rows described as %r. That describes "
-        "widening an existing 4-lane road to 6 lanes. The issued TCS Schedule PDF covers "
-        "the full extent in %d rows and describes only four-lane and two-lane sections: "
-        "no six-lane wording appears in it at all. The project itself is the upgradation "
-        "of an existing 2-lane carriageway to 4 lanes."
-    ) % (format(length, ",.0f"), pct, format(ext, ",.0f"), len(six), sample[:150], len(issued))
+        "The workbook sheet named TCS Schedule is hidden and carries %d rows that "
+        "mention six lanes, spanning %s m (%.1f%% of the declared %s m extent); %d of "
+        "those rows (%s m) are described as %r. The issued TCS Schedule PDF is the "
+        "document of record, and none of its %d rows carries six-lane wording — %d of "
+        "them describe a four-lane carriageway. The project is the upgradation of an "
+        "existing 2-lane carriageway to 4 lanes, so the two schedules describe "
+        "different roads."
+    ) % (len(six), format(length, ",.0f"), pct, format(ext, ",.0f"),
+         len(widen), format(widen_len, ",.0f"), str(sample)[:150],
+         len(issued), len(issued_four))
     impact = (
-        "Two schedules in the same package disagree about what road is being built, and "
-        "the one carrying the six-lane descriptions is a hidden working copy rather than "
-        "the issued document. Anyone pricing from the workbook is pricing against a scope "
-        "that was never advertised, and nothing in the package says which schedule the "
-        "quantities were measured from."
+        "Two schedules in the same package describe different roads, and the one "
+        "carrying the six-lane wording is a hidden working copy rather than the issued "
+        "document. Anyone pricing from the workbook is pricing against a scope that was "
+        "never advertised, and nothing in the package says which schedule the quantities "
+        "were measured from."
     )
     evidence = []
-    for t in six[:2]:
+    for t in (widen[:1] or six[:1]):
         evidence.append(Evidence(wb.name, "sheet TCS Schedule (hidden) row %s" % t["row"],
                                  "%s: %r" % (t.get("code"), str(t.get("description"))[:130]),
                                  "superseded working sheet"))
+    if len(six) > len(widen):
+        other = next((t for t in six if not any(t is w for w in widen)), None)
+        if other:
+            evidence.append(Evidence(wb.name, "sheet TCS Schedule (hidden) row %s" % other["row"],
+                                     "%s: %r" % (other.get("code"), str(other.get("description"))[:130]),
+                                     "six-lane wording in the same hidden sheet"))
+    evidence.append(Evidence(wb.name, "sheet TCS Schedule (hidden), %d rows" % len(hidden),
+                             "%d of %d rows mention six lanes, %s m of %s m"
+                             % (len(six), len(hidden), format(length, ",.0f"),
+                                format(sum(h["length"] for h in hidden), ",.0f")),
+                             "superseded working sheet"))
     evidence.append(Evidence("Typical Cross Sections/TCS Schedule NH-753B (02-09-2026).pdf",
                              "%d rows, %s to %s" % (len(issued), m2km(issued[0]["from"]),
                                                     m2km(issued[-1]["to"])),
-                             "%d rows; %d four-lane codes, 0 six-lane codes" % (len(issued), len(issued_four)),
+                             "%d rows; %d six-lane, %d four-lane"
+                             % (len(issued), len(issued_six), len(issued_four)),
                              "the issued document of record"))
     obs = [Observation(
         rule_id="STD-002",
