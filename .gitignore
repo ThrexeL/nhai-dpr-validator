@@ -10,3 +10,6 @@ out/single/
 # Scratch extractions from the cross-document analyst run; not part of the submission.
 work/
 _ruletest.py
+
+# Submission archive: distributed via the hosted link, not committed (it embeds review notes).
+*.zip
