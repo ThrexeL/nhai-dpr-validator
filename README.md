@@ -86,7 +86,7 @@ other rather than comparing one number against a threshold:
   design against minimums the contract itself states (Schedule B) — it does not judge whether a design
   is adequate beyond what the documents already require.
 - Findings are candidates for officer review, not verdicts. Two early draft findings were withdrawn
-  after source verification; that record is kept in `FINDINGS-STATE.md`.
+  after source verification; that record is kept in `docs/03-sample-outputs.md`.
 
 The 680 MB NH-753B sample dataset is **not** in this repository — it is NHAI hackathon material and
 stays external, as the hackathon terms require. Every finding cites a cell or page a reviewer can check

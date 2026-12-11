@@ -13,10 +13,6 @@ ENTRIES = [
     ("docs/02-technical-documentation.md", "docs/02-technical-documentation.md"),
     ("docs/03-sample-outputs.md", "docs/03-sample-outputs.md"),
     ("docs/04-scoring-alignment.md", "docs/04-scoring-alignment.md"),
-    ("cross-document-reviewer-cross-document.md", "reviews/cross-document-reviewer-cross-document.md"),
-    ("domain-review.md", "reviews/domain-review.md"),
-    ("arithmetic-reviewer-pav-verification.md", "reviews/arithmetic-reviewer-pav-verification.md"),
-    ("arithmetic-verification.md", "reviews/arithmetic-verification.md"),
     ("dist/demo-nhai-dpr-validator.mp4", "demo/demo-nhai-dpr-validator.mp4"),
     ("tools/make_video.py", "tools/make_video.py"),
 ]
