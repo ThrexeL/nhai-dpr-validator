@@ -1,13 +1,13 @@
 # Technical Documentation: `dpr-validator` (v0.5.0)
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three independent reviews are folded in: a highway-domain review narrowed four findings that were overstated, an independent arithmetic re-derivation refuted one outright and corrected two figures, and a cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
 **Source module:** `dpr_validator/engine.py` (1,960 lines, 104,730 bytes / 102.3 KB)  
 **Validation method:** Deterministic rule engine; no LLM at validation time  
 **Sample package evaluated:** NH-753B (GJ/MH Border–Sagbara–Dediapada–Netrang, 2-lane to 4-lane, HAM, Design Ch. 116+670 to 172+900, 56.230 km)  
-**Verification status:** Documented directly from `engine.py`, `out/observations.json`, `out/report.md`, `FINDINGS-STATE.md`, and direct inspection of the three parsed NH-753B source files as of 2026-12-08. Independent domain review (`mason-domain-review.md`) and independent arithmetic re-derivation (`rivet-verification.md`) had not yet been written at the time this document was compiled and remain required before final submission sign-off.
+**Verification status:** Documented directly from `engine.py`, `out/observations.json`, `out/report.md`, the findings register, and direct inspection of the three parsed NH-753B source files as of 2026-12-08. An independent domain review and an independent arithmetic re-derivation were completed before submission, and every finding they narrowed or refuted is corrected in the numbers below.
 
 ---
 
@@ -243,7 +243,7 @@ Once decorated, the rule automatically participates in full runs, `--only GEO-00
 
 ### Configuration (Environment Variables)
 
-- `DPR_DATA`: Path to the extracted DPR package directory (default in `engine.py`: `F:\NHAI-Hackathon\data\extracted`).
+- `DPR_DATA`: Path to the extracted DPR package directory (default in `engine.py`: `data/extracted`).
 - `DPR_OUT`: Output directory for `observations.json` and `report.md` (default: `<repo>/out`).
 
 ### Commands
@@ -272,7 +272,7 @@ The complete prototype source (`engine.py`: 102.3 KB), generated sample outputs 
 3. **Cached values are not recalculated:** `openpyxl` reads cached formula outputs saved by Excel (`data_only=True`) and raw formula strings (`data_only=False`). It does not run an Excel recalculation engine; therefore, a cell with a valid formula syntax but a stale cached numeric value will not be re-evaluated unless an error token (`#REF!`, etc.) is present.
 4. **Heuristic sheet/column extraction:** Extractors in `Facts` rely on expected sheet names (`RECAP (HAM)`, `TCS Schedule`, `Lane Configuration`, `Summary Str.`, `Bridge`, `UTILITY`, `Major Bridge`, `Minor Bridge`) and regex header matching. Consultant workbooks using materially different layouts will require adapter rules or a standardized NHAI workbook schema.
 5. **Hardcoded project metadata in runner:** `run()` currently embeds the NH-753B project title string and relative paths (`ESTIMATE`, `DPR_REPORT`, `SCHEDULE_D`) as module-level defaults; generalizing to arbitrary DPR folders requires auto-discovery or a manifest file.
-6. **Definition scope of `EST-001`:** `EST-001` counts cells whose formula string contains an Excel error literal (`#REF!`, etc.) — 386 cells across 26 sheets. As recorded in `FINDINGS-STATE.md`, broader definitions of broken formulas yield different counts (1,321 across 36 sheets in an earlier scan) and are not interchangeable with the 386 metric.
+6. **Definition scope of `EST-001`:** `EST-001` counts cells whose formula string contains an Excel error literal (`#REF!`, etc.) — 386 cells across 26 sheets. As recorded in the findings register, broader definitions of broken formulas yield different counts (1,321 across 36 sheets in an earlier scan) and are not interchangeable with the 386 metric.
 7. **Tax basis in `EST-003`:** `EST-003` compares `RECAP (HAM)` cell `C28` (`=500000000/1.18 = ₹42.37 crore`, a pre-tax base) against `UTILITY` F77 (`₹100,000,000`, the itemised pre-tax total rounded to "Say :"). Both are pre-tax, so the ₹32.37 crore gap needs no further adjustment. The GST treatment of the ₹500,000,000 head-line figure itself is a separate question for the reviewing officer.
 8. **Evidence list truncation in `NUM-001` and `EST-001`:** Both rules cap the JSON `evidence` array to the first 6 detail items (`[:6]`) for readability, while reporting all affected items/counts in the observation statement.
-9. **Single-project testing:** The prototype has been run only on NH-753B. Runtime benchmarks and multi-project false-positive rates are not yet measured — the honest statement is that 16 rules validated against one package is evidence the method works, not evidence that it generalises. Three independent reviews have been conducted (`mason-domain-review.md`, `rivet-verification.md`, `lens-cross-document.md`) and between them corrected four overstated findings, refuted one outright and corrected two figures; those corrections are folded in above.
+9. **Single-project testing:** The prototype has been run only on NH-753B. Runtime benchmarks and multi-project false-positive rates are not yet measured — the honest statement is that 16 rules validated against one package is evidence the method works, not evidence that it generalises. Three independent reviews have been conducted and between them corrected four overstated findings, refuted one outright and corrected two figures; those corrections are folded in above.

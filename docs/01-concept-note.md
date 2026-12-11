@@ -1,12 +1,12 @@
 # Concept Note: Deterministic DPR Validation Engine
 
-> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine 2026-12-08, engine v0.5.0.** 16 rules evaluated, 14 fired, 2 passed cleanly, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Three independent reviews are folded in: a highway-domain review narrowed four findings that were overstated, an independent arithmetic re-derivation refuted one outright and corrected two figures, and a cross-document read contributed the five pavement and contract-compliance findings.
 
 
 
 **Event:** NHAI Hackathon 8.0 (Solo Entry) · **Prototype:** `dpr-validator` v0.5.0 (`dpr_validator/engine.py`)  
 **Sample Evaluated:** Upgradation of Existing 2-Lane to 4-Lane, GJ/MH Border–Sagbara–Dediapada–Netrang, NH-753B (Design Ch. 116+670 to 172+900, 56.230 km, HAM, Gujarat)  
-**Verification Status (2026-12-08):** Outputs regenerated from the raw NH-753B source files. Independent highway-domain review (`mason-domain-review.md`) and independent arithmetic re-derivation without access to the engine source (`rivet-verification.md`) are both folded in, and every finding they narrowed or refuted has been corrected in the engine and in the numbers below.
+**Verification Status (2026-12-08):** Outputs regenerated from the raw NH-753B source files. An independent highway-domain review and an independent arithmetic re-derivation without access to the engine source are both folded in, and every finding they narrowed or refuted has been corrected in the engine and in the numbers below.
 
 ---
 

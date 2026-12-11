@@ -1861,7 +1861,7 @@ def r_pav004(wb: Workbook, facts: Facts) -> tuple[list[Observation], RuleResult]
     )], RuleResult("PAV-004", RULES["PAV-004"][0], 1, 1)
 
 
-# PAV-005 WITHDRAWN 2026-12-09 after independent verification (Rivet, rivet-pav-verification.md):
+# PAV-005 WITHDRAWN 2026-12-09 after independent verification:
 # the 300 mm (PDF p.51, Ch.7 main carriageway) and 230 mm (PDF p.80, Ch.8 service road)
 # values belong to two different design cases and each matches its own summary table
 # (Table 9-2 and Table 9-4). Verified against the PDF myself: p.51 sits under

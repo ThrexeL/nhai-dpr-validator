@@ -1,4 +1,4 @@
-> **Numbers regenerated from the engine: 2026-12-08 (engine v0.5.0).** 16 rules evaluated, 14 fired, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Every figure below is produced by the engine and every observation carries the document and locator a reviewer can open to re-check it. Three specialist reviews are folded in: Mason's domain review narrowed four findings that were overstated, Rivet's independent re-derivation refuted one outright and corrected two figures, and Lens's cross-document read contributed the five pavement and contract-compliance findings.
+> **Numbers regenerated from the engine: 2026-12-08 (engine v0.5.0).** 16 rules evaluated, 14 fired, **18 observations** (7 Critical, 9 Major, 2 Minor, 0 Advisory). Every figure below is produced by the engine and every observation carries the document and locator a reviewer can open to re-check it. Three independent reviews are folded in: a highway-domain review narrowed four findings that were overstated, an independent arithmetic re-derivation refuted one outright and corrected two figures, and a cross-document read contributed the five pavement and contract-compliance findings.
 
 # Sample outputs with page, sheet and cell references
 
@@ -39,8 +39,7 @@ Input files and their SHA-256 digests are recorded in `out/observations.json` un
 | PAV-004 | Drawing title block belongs to a different project | 1 | 1 |
 
 A rule that fires zero findings is a check that passed, not a check that was skipped: `checked`
-records how many items it examined. A rule absent from this table was withdrawn after verification
-(see `reviews/rivet-pav-verification.md`).
+records how many items it examined. A rule absent from this table was withdrawn after verification (see the verification record below).
 
 ## Scrutiny index
 
@@ -68,8 +67,7 @@ records how many items it examined. A rule absent from this table was withdrawn 
 ## Verification record (what was withdrawn and why)
 
 Three rules were narrowed, downgraded or withdrawn after independent re-derivation against the source
-documents, rather than shipped as found. The full audit is in `reviews/rivet-pav-verification.md` and
-`reviews/mason-domain-review.md`; the withdrawals are listed here because a validator that cannot show
+documents, rather than shipped as found. Every withdrawal is listed here with the evidence that caused it, because a validator that cannot show
 its own false-positive rate is not asking to be trusted.
 
 | Rule | Original claim | What verification found | Outcome |
