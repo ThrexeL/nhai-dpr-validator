@@ -6,6 +6,23 @@ contradiction it finds with an exact document, page, sheet and cell citation.
 It is **not** a document chatbot. There are no LLM calls at validation time: the same inputs always
 produce the same findings, which is what makes an observation usable as a scrutiny note.
 
+The same shape — no finding without a citable source, no action without a verified actor — is what
+production agent platforms are converging on. See [why this pattern travels beyond
+highways](#why-this-pattern-travels-beyond-highways).
+
+## Why this pattern travels beyond highways
+
+This is the discipline production agent systems are converging on: no action without a verified
+actor, no finding without evidence, every output traceable to a rule and a source.
+
+Uber's Vibe platform describes the same shape — *"Vibe refuses a call that carries no verified
+person"*, and destructive actions run only after a human confirms. Their answer is an
+authorisation boundary; this engine's answer is a validation boundary. In both, the check is
+deterministic and cannot be talked out of a finding by a persuasive model.
+
+The domain here is highway documents. The engineering is a validator that either cites a cell or
+says nothing.
+
 ## What it does
 
 Given a DPR pack (main report PDF, technical schedules, design reports, cost-estimate workbook), it runs
@@ -94,6 +111,7 @@ against the copy NHAI already holds.
 
 ## Demo walkthrough
 
-`dist/demo-nhai-dpr-validator.mp4` — 3:10, 1080p, 8 narrated slides. Every number and citation drawn
-on screen is read from `out/observations.json` at render time; nothing is typed by hand.
-Regenerate with `python work/video/make_video.py` (needs `edge-tts` and `ffmpeg` on PATH).
+`demo/demo-nhai-dpr-validator.mp4` in the submission package — 3:09 (188.9 s), 1080p, 8 narrated
+slides. Every number and citation drawn on screen is read from `out/observations.json` at render
+time; nothing is typed by hand. Regenerate with `python tools/make_video.py` (needs `edge-tts` and
+`ffmpeg` on PATH). The mp4 is not committed here — it ships inside the submitted zip.
