@@ -46,7 +46,8 @@ except Exception:  # pragma: no cover
     pymupdf = None
 
 
-DATA = os.environ.get("DPR_DATA", r"data/extracted")
+DATA = os.environ.get("DPR_DATA",
+                      os.path.join(os.path.dirname(__file__), "..", "data", "extracted"))
 OUT = os.environ.get("DPR_OUT", os.path.join(os.path.dirname(__file__), "..", "out"))
 
 ESTIMATE = os.path.join(DATA, "PATSC Documents",
