@@ -51,8 +51,8 @@ python dpr_validator/engine.py --json     # JSON to stdout
 python dpr_validator/engine.py --only EST-003   # one rule, does not touch out/report.md
 ```
 
-The data path is taken from the `DPR_DATA` environment variable, or from `data/extracted` beside
-`engine.py` if that is unset. The 680 MB sample pack is not shipped here, so a run without it
+The data path is taken from the `DPR_DATA` environment variable, or from `data/extracted` at the
+repository root if that is unset. The 680 MB sample pack is not shipped here, so a run without it
 exits cleanly and tells you which files it looked for rather than raising a traceback. `out/report.md`
 and `out/observations.json` in this repository are the committed output of the real run, so the
 findings can be read without re-running anything.
